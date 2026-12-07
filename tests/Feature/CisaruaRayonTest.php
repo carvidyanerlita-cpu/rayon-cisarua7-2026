@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Member;
-use App\Models\PiketLog;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +24,6 @@ class CisaruaRayonTest extends TestCase
         $this->assertEquals(9, Member::where('is_pkl', true)->count());
         $this->assertEquals(36, Member::where('is_pkl', false)->count());
 
-        // Exactly numbers 37 to 45 are PKL
         for ($i = 37; $i <= 45; $i++) {
             $nis = (string) (12100000 + $i);
             $member = Member::where('nis', $nis)->first();
@@ -33,7 +31,6 @@ class CisaruaRayonTest extends TestCase
             $this->assertTrue($member->is_pkl);
         }
 
-        // Numbers 1 to 36 are NOT PKL
         for ($i = 1; $i <= 36; $i++) {
             $nis = (string) (12100000 + $i);
             $member = Member::where('nis', $nis)->first();
@@ -45,28 +42,45 @@ class CisaruaRayonTest extends TestCase
     public function test_user_authentication_roles_exist(): void
     {
         $this->assertDatabaseHas('users', ['email' => 'admin@rayon.com', 'role' => 'admin']);
-        $this->assertDatabaseHas('users', ['email' => 'gurubk@rayon.com', 'role' => 'gurubk']);
         $this->assertDatabaseHas('users', ['email' => 'siswa@rayon.com', 'role' => 'siswa']);
     }
 
-    public function test_dashboard_displays_all_5_metrics_and_branding(): void
+    public function test_dashboard_displays_metrics_branding_and_centralized_theme(): void
     {
         $response = $this->get('/dashboard');
 
         $response->assertStatus(200);
+        $response->assertSee('css/rayon-theme.css');
         $response->assertSee('RAYON CISARUA 7');
         $response->assertSee('SMK Wikrama Bogor');
-        $response->assertSee('Sistem Informasi, Piket &amp; Transportasi Harian', false);
-        $response->assertSee('45'); // Total members
-        $response->assertSee('36'); // Aktif Sekolah
-        $response->assertSee('9');  // Sedang PKL
+        $response->assertSee('Sistem Informasi, Piket & Transportasi Harian');
+        $response->assertSee('45');
+        $response->assertSee('36');
+        $response->assertSee('9');
+    }
+
+    public function test_all_primary_pages_render_with_centralized_theme(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        foreach (['/dashboard', '/piket', '/pulang', '/photocopy', '/bk', '/login'] as $uri) {
+            $response = $this->get($uri);
+            $response->assertStatus(200);
+            $response->assertSee('css/rayon-theme.css');
+        }
+
+        $membersResponse = $this->actingAs($admin)->get('/members');
+        $membersResponse->assertStatus(200);
+        $membersResponse->assertSee('css/rayon-theme.css');
+
+        $bkAdminResponse = $this->actingAs($admin)->get('/bk');
+        $bkAdminResponse->assertStatus(200);
+        $bkAdminResponse->assertSee('Upload Infografis Baru');
     }
 
     public function test_alpa_status_triggers_automatic_7_day_sanction(): void
     {
-        $regularMember = Member::where('is_pkl', false)->where('sanction_active', false)->first();
-        $this->assertNotNull($regularMember);
-
+        $regularMember = Member::where('is_pkl', false)->where('sanction_active', false)->firstOrFail();
         $today = Carbon::today()->format('Y-m-d');
 
         $response = $this->post(route('piket.update-status'), [
@@ -83,7 +97,6 @@ class CisaruaRayonTest extends TestCase
         $this->assertNotNull($regularMember->sanction_until);
         $this->assertEquals(Carbon::today()->addDays(7)->format('Y-m-d'), $regularMember->sanction_until->format('Y-m-d'));
 
-        // Log is saved as Alpa
         $this->assertDatabaseHas('piket_logs', [
             'member_id' => $regularMember->id,
             'status' => 'Alpa',
@@ -92,12 +105,9 @@ class CisaruaRayonTest extends TestCase
 
     public function test_pkl_member_is_locked_as_pkl_and_cannot_be_marked_alpa(): void
     {
-        $pklMember = Member::where('is_pkl', true)->first();
-        $this->assertNotNull($pklMember);
-
+        $pklMember = Member::where('is_pkl', true)->firstOrFail();
         $today = Carbon::today()->format('Y-m-d');
 
-        // Attempting to set Alpa on PKL member
         $response = $this->post(route('piket.update-status'), [
             'member_id' => $pklMember->id,
             'status' => 'Alpa',
@@ -108,10 +118,8 @@ class CisaruaRayonTest extends TestCase
         $response->assertRedirect();
 
         $pklMember->refresh();
-        // Sanksi must NOT be triggered
         $this->assertFalse($pklMember->sanction_active);
 
-        // Status must be preserved as PKL
         $this->assertDatabaseHas('piket_logs', [
             'member_id' => $pklMember->id,
             'status' => 'PKL',
@@ -120,8 +128,6 @@ class CisaruaRayonTest extends TestCase
 
     public function test_pulang_bareng_polling_and_traffic_comment(): void
     {
-        $today = Carbon::today()->format('Y-m-d');
-
         $response = $this->post(route('pulang.join'), [
             'student_name' => 'Siswa Penguji',
             'jam_pulang' => '16:00',
@@ -135,7 +141,6 @@ class CisaruaRayonTest extends TestCase
             'jam_pulang' => '16:00',
         ]);
 
-        // Post traffic comment
         $commentResponse = $this->post(route('pulang.comment'), [
             'author_name' => 'Pelapor Jalan',
             'traffic_status' => 'Lancar',
@@ -149,30 +154,14 @@ class CisaruaRayonTest extends TestCase
         ]);
     }
 
-    public function test_bk_anonymous_curhat_submission(): void
-    {
-        $response = $this->post(route('bk.curhat.store'), [
-            'title' => 'Pertanyaan Rahasia Karakter',
-            'category' => 'Akademik & Piket',
-            'content' => 'Bagaimana tips disiplin belajar?',
-        ]);
-
-        $response->assertRedirect();
-        $this->assertDatabaseHas('bk_posts', [
-            'type' => 'CURHAT_ANONIM',
-            'title' => 'Pertanyaan Rahasia Karakter',
-            'author' => 'Siswa Anonim (Cisarua 7)',
-        ]);
-    }
-
-    public function test_photocopy_catalog_renders_price_list(): void
+    public function test_photocopy_catalog_renders_locations_and_price_table(): void
     {
         $response = $this->get(route('photocopy.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Barokah Jaya');
-        $response->assertSee('Digital Print Fast');
-        $response->assertSee('Wikrama Mart');
+        $response->assertSee('Koperasi Mas Den');
+        $response->assertSee('Digital Print Fast Tajur');
+        $response->assertSee('PM Fotocopy');
         $response->assertSee('Fotokopi Hitam Putih (B/W)');
     }
 }

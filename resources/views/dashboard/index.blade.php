@@ -5,288 +5,285 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- HEADER / PENGUMUMAN (SIMPEL TANPA BADGE & ICON) -->
-    <div class="card-dark rounded-2xl p-6 border border-slate-800 space-y-2">
-        <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">
-            Selamat Datang di Portal Rayon Cisarua 7 SMK Wikrama!
+    <!-- Banner Pengumuman -->
+    <div class="rayon-card p-6 space-y-2">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight rayon-text-main">
+            Selamat Datang di SiCisarua7 !
         </h2>
-        <p class="text-xs text-slate-400 max-w-4xl leading-relaxed">
-            Piket harian wajib dimulai pukul 06:45 WIB sebelum bel masuk berbunyi. Anggota reguler yang alpa tanpa keterangan secara otomatis dikenakan Sanksi Piket 7 Hari Berturut-turut. Selalu pantau polling pulang bareng dan lalu lintas angkot Cisarua.
+        <p class="text-xs sm:text-sm rayon-text-muted max-w-4xl leading-relaxed">
+            Piket harian wajib dimulai pukul 16:00 WIB setelah bel pulang berbunyi. Anggota yang alpa tanpa keterangan secara otomatis dikenakan Sanksi Piket 7 Hari Berturut-turut. Selalu pantau polling pulang bareng dan lalu lintas angkot Cisarua.
         </p>
     </div>
 
-    <!-- STATISTIK RINGKASAN (TANPA ICON & BORDER WARNA-WARNI) -->
+    <!-- Statistik Ringkasan -->
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="card-dark rounded-2xl p-4 border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL ANGGOTA</span>
-            <div class="text-2xl font-black text-white">45</div>
-            <p class="text-[10px] text-slate-500">NIS 12100001 - 12100045</p>
+        <div class="rayon-card rayon-card-interactive p-4 space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Total Anggota</span>
+            <div class="text-2xl font-black rayon-text-main">{{ $totalMembers }}</div>
+            <p class="text-[10px] rayon-text-muted">NIS 12100001 - 12100045</p>
         </div>
 
-        <div class="card-dark rounded-2xl p-4 border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">AKTIF SEKOLAH</span>
-            <div class="text-2xl font-black text-white">36</div>
-            <p class="text-[10px] text-slate-500">Jadwal Piket Reguler</p>
+        <div class="rayon-card rayon-card-interactive p-4 space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Aktif Sekolah</span>
+            <div class="text-2xl font-black rayon-text-main">{{ $activeMembersCount }}</div>
+            <p class="text-[10px] rayon-text-muted">Jadwal Piket Reguler</p>
         </div>
 
-        <div class="card-dark rounded-2xl p-4 border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SEDANG PKL</span>
-            <div class="text-2xl font-black text-white">9</div>
-            <p class="text-[10px] text-slate-500">Bebas Alpa Piket</p>
+        <div class="rayon-card rayon-card-interactive p-4 space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Sedang PKL</span>
+            <div class="text-2xl font-black rayon-text-main">{{ $pklMembersCount }}</div>
+            <p class="text-[10px] rayon-text-muted">Bebas Alpa Piket</p>
         </div>
 
-        <div class="card-dark rounded-2xl p-4 border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TINGKAT HADIR</span>
-            <div class="text-2xl font-black text-white">73%</div>
-            <p class="text-[10px] text-slate-500">Kehadiran Anggota Aktif</p>
+        <div class="rayon-card rayon-card-interactive p-4 space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Tingkat Hadir</span>
+            <div class="text-2xl font-black rayon-text-main">{{ $attendanceRate }}%</div>
+            <p class="text-[10px] rayon-text-muted">Kehadiran Anggota Aktif</p>
         </div>
 
-        <div class="card-dark rounded-2xl p-4 border border-slate-800 space-y-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">KENA SANKSI</span>
-            <div class="text-2xl font-black text-rose-400">2</div>
-            <p class="text-[10px] text-slate-500">Sanksi 7 Hari Aktif</p>
+        <div class="rayon-card rayon-card-interactive p-4 space-y-1 col-span-2 md:col-span-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Kena Sanksi</span>
+            <div class="text-2xl font-black {{ $sanctionedCount > 0 ? 'rayon-text-danger' : 'rayon-text-main' }}">
+                {{ $sanctionedCount }}
+            </div>
+            <p class="text-[10px] rayon-text-muted">Sanksi 7 Hari Aktif</p>
         </div>
     </div>
 
-    <!-- PANEL PENEGAKAN SANKSI PIKET (TANPA ICON) -->
-    <div class="card-dark rounded-2xl p-5 border border-slate-800 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+    <!-- Panel Penegakan Sanksi Piket -->
+    <div class="rayon-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b rayon-divider pb-3">
             <div>
-                <h3 class="text-base font-bold text-white">Panel Peringatan Penegakan Sanksi Piket</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Aturan: Siswa reguler yang alpa otomatis dikenakan sanksi piket 7 hari berturut-turut di minggu berikutnya.</p>
+                <h3 class="text-base font-bold rayon-text-main">Panel Peringatan Penegakan Sanksi Piket</h3>
+                <p class="text-xs rayon-text-muted mt-0.5">
+                    Aturan: Siswa yang alpa otomatis dikenakan sanksi piket 7 hari berturut-turut di minggu berikutnya.
+                </p>
             </div>
-            <a href="/piket" class="text-xs text-amber-400 font-semibold hover:underline">
+            <a href="{{ route('piket.index') }}" class="text-xs rayon-link shrink-0">
                 Kelola di Absensi &rarr;
             </a>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300 border-collapse">
-                <thead>
-                    <tr class="border-b border-slate-800 text-slate-400 bg-slate-900/50">
-                        <th class="p-3">NIS</th>
-                        <th class="p-3">NAMA ANGGOTA</th>
-                        <th class="p-3">JADWAL ASLI</th>
-                        <th class="p-3">SANKSI BERLAKU HINGGA</th>
-                        <th class="p-3">SISA HUKUMAN</th>
-                        <th class="p-3 text-right">AKSI / TINDAKAN</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/60">
-                    <tr>
-                        <td class="p-3 font-mono text-slate-400">12100004</td>
-                        <td class="p-3 font-bold text-white">Siswa Cisarua 7 #4</td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Senin</span></td>
-                        <td class="p-3">02 October 2026</td>
-                        <td class="p-3">
-                            <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[11px] font-semibold">
-                                3 Hari Tersisa
-                            </span>
-                        </td>
-                        <td class="p-3 text-right">
-                            @auth
-                                @if(Auth::user()->isAdmin() || (isset(Auth::user()->role) && Auth::user()->role === 'guru_bk'))
-                                    <form action="#" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="px-3 py-1 bg-amber-400 text-slate-950 font-bold rounded-lg hover:bg-amber-300 transition text-xs">
-                                            Selesaikan
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="text-slate-500 text-[11px]">Wajib Piket Tiap Hari</span>
-                                @endif
-                            @endauth
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="p-3 font-mono text-slate-400">12100005</td>
-                        <td class="p-3 font-bold text-white">Siswa Cisarua 7 #5</td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Senin</span></td>
-                        <td class="p-3">05 October 2026</td>
-                        <td class="p-3">
-                            <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[11px] font-semibold">
-                                6 Hari Tersisa
-                            </span>
-                        </td>
-                        <td class="p-3 text-right">
-                            @auth
-                                @if(Auth::user()->isAdmin() || (isset(Auth::user()->role) && Auth::user()->role === 'guru_bk'))
-                                    <form action="#" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="px-3 py-1 bg-amber-400 text-slate-950 font-bold rounded-lg hover:bg-amber-300 transition text-xs">
-                                            Selesaikan
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="text-slate-500 text-[11px]">Wajib Piket Tiap Hari</span>
-                                @endif
-                            @endauth
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        @if($sanctionedMembers->isNotEmpty())
+            <div class="rayon-table-wrap">
+                <table class="rayon-table">
+                    <thead>
+                        <tr>
+                            <th>NIS</th>
+                            <th>Nama Anggota</th>
+                            <th>Jadwal Asli</th>
+                            <th>Sanksi Berlaku Hingga</th>
+                            <th>Sisa Hukuman</th>
+                            <th class="text-right">Aksi / Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($sanctionedMembers as $sMember)
+                            <tr>
+                                <td class="font-mono rayon-text-muted">{{ $sMember->nis }}</td>
+                                <td class="font-bold rayon-text-main">{{ $sMember->name }}</td>
+                                <td>
+                                    <span class="rayon-badge rayon-badge-neutral">{{ $sMember->piket_day }}</span>
+                                </td>
+                                <td>
+                                    {{ $sMember->sanction_until ? \Carbon\Carbon::parse($sMember->sanction_until)->translatedFormat('d F Y') : '7 Hari Aktif' }}
+                                </td>
+                                <td>
+                                    <span class="rayon-badge rayon-badge-danger">
+                                        {{ $sMember->remainingSanctionDays() }} Hari Tersisa
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    @auth
+                                        @if(Auth::user()->isAdmin() || Auth::user()->isGuruBk())
+                                            <form action="{{ route('piket.resolve-sanction', $sMember->id) }}" method="POST" class="inline" onsubmit="return confirm('Selesaikan sanksi untuk {{ $sMember->name }}?');">
+                                                @csrf
+                                                <button type="submit" class="rayon-btn-yellow px-3 py-1 text-xs">
+                                                    Selesaikan
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
+                                        @endif
+                                    @else
+                                        <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
+                                    @endauth
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="py-6 text-center text-xs rayon-text-muted">
+                Tidak ada siswa yang sedang menjalani sanksi piket saat ini.
+            </div>
+        @endif
     </div>
 
-    <!-- PETUGAS PIKET & ROMBONGAN PULANG (2 KOLOM - TANPA ICON) -->
+    <!-- Petugas Piket & Rombongan Pulang -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- PETUGAS PIKET HARI INI -->
-        <div class="lg:col-span-2 card-dark rounded-2xl p-5 border border-slate-800 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <!-- Petugas Piket Hari Ini -->
+        <div class="lg:col-span-2 rayon-card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b rayon-divider pb-3">
                 <div>
-                    <h3 class="text-base font-bold text-white">Petugas Piket Hari Ini: Rabu</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Total 9 Petugas terjadwal di hari Rabu</p>
+                    <h3 class="text-base font-bold rayon-text-main">Petugas Piket Hari Ini: {{ $todayPiketDay }}</h3>
+                    <p class="text-xs rayon-text-muted mt-0.5">Total {{ $todayPiketMembers->count() }} Petugas terjadwal di hari {{ $todayPiketDay }}</p>
                 </div>
-                <a href="/piket" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold border border-slate-700 transition">
+                <a href="{{ route('piket.index', ['day' => $todayPiketDay]) }}" class="rayon-btn-secondary px-3 py-1.5 text-xs shrink-0">
                     Isi Kehadiran
                 </a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="text-[10px] text-slate-500 font-mono">12100019</div>
-                        <div class="text-xs font-bold text-white">Siswa Cisarua 7 #19</div>
-                    </div>
-                    <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        Hadir
-                    </span>
-                </div>
+                @foreach($todayPiketMembers as $pMember)
+                    @php
+                        $latestStatus = $pMember->latestPiketLog?->status ?? ($pMember->is_pkl ? 'PKL' : null);
+                    @endphp
+                    <div class="rayon-card-inner p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[10px] rayon-text-muted font-mono">{{ $pMember->nis }}</div>
+                            <div class="text-xs font-bold rayon-text-main truncate">{{ $pMember->name }}</div>
+                        </div>
 
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="text-[10px] text-slate-500 font-mono">12100020</div>
-                        <div class="text-xs font-bold text-white">Siswa Cisarua 7 #20</div>
+                        @if($latestStatus === 'Hadir')
+                            <span class="rayon-badge rayon-badge-success">Hadir</span>
+                        @elseif($latestStatus === 'Izin')
+                            <span class="rayon-badge rayon-badge-warning">Izin</span>
+                        @elseif($latestStatus === 'Sakit')
+                            <span class="rayon-badge rayon-badge-primary">Sakit</span>
+                        @elseif($latestStatus === 'Alpa')
+                            <span class="rayon-badge rayon-badge-danger">Alpa</span>
+                        @elseif($latestStatus === 'PKL')
+                            <span class="rayon-badge rayon-badge-info">PKL</span>
+                        @else
+                            <span class="rayon-badge rayon-badge-neutral">Belum</span>
+                        @endif
                     </div>
-                    <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        Hadir
-                    </span>
-                </div>
-
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="text-[10px] text-slate-500 font-mono">12100021</div>
-                        <div class="text-xs font-bold text-white">Siswa Cisarua 7 #21</div>
-                    </div>
-                    <span class="text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                        Izin
-                    </span>
-                </div>
+                @endforeach
             </div>
         </div>
 
-        <!-- ROMBONGAN PULANG BARENG & LALU LINTAS RINGKAS -->
-        <div class="card-dark rounded-2xl p-5 border border-slate-800 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-base font-bold text-white">Rombongan Pulang Bareng</h3>
-                <span class="text-xs text-slate-400">Hari ini</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
-                    <div class="text-[10px] text-slate-400 uppercase font-bold">PULANG CEPAT</div>
-                    <div class="text-xs font-bold text-white mt-0.5">16:00 WIB</div>
-                    <div class="text-sm font-black text-amber-400 mt-1">0 Siswa</div>
+        <!-- Rombongan Pulang Bareng & Lalu Lintas Ringkas -->
+        <div class="rayon-card p-5 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between border-b rayon-divider pb-3">
+                    <h3 class="text-base font-bold rayon-text-main">Rombongan Pulang Bareng</h3>
+                    <span class="text-xs rayon-text-muted">Hari ini</span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-center">
-                    <div class="text-[10px] text-slate-400 uppercase font-bold">EKSTRAKURIKULER</div>
-                    <div class="text-xs font-bold text-white mt-0.5">17:30 WIB</div>
-                    <div class="text-sm font-black text-amber-400 mt-1">0 Siswa</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rayon-card-inner p-3 text-center">
+                        <div class="text-[10px] rayon-text-accent uppercase font-bold">Pulang Cepat</div>
+                        <div class="text-xs font-bold rayon-text-main mt-0.5">16:00 WIB</div>
+                        <div class="text-sm font-black rayon-text-yellow mt-1">{{ $pulangCepatCount }} Siswa</div>
+                    </div>
+
+                    <div class="rayon-card-inner p-3 text-center">
+                        <div class="text-[10px] rayon-text-accent uppercase font-bold">Ekstrakurikuler</div>
+                        <div class="text-xs font-bold rayon-text-main mt-0.5">17:30 WIB</div>
+                        <div class="text-sm font-black rayon-text-yellow mt-1">{{ $pulangRegulerCount }} Siswa</div>
+                    </div>
+                </div>
+
+                <div class="rayon-card-inner p-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold rayon-text-main">Lalu Lintas Terkini</span>
+                        @if($latestComment)
+                            <span class="rayon-badge {{ $latestComment->traffic_status === 'Lancar' ? 'rayon-badge-success' : ($latestComment->traffic_status === 'Macet' ? 'rayon-badge-danger' : 'rayon-badge-warning') }}">
+                                {{ $latestComment->traffic_status }}
+                            </span>
+                        @endif
+                    </div>
+                    @if($latestComment)
+                        <p class="text-[11px] rayon-text-muted leading-relaxed">
+                            {{ $latestComment->comment }}
+                        </p>
+                    @else
+                        <p class="text-[11px] rayon-text-muted leading-relaxed">
+                            Belum ada laporan kondisi jalan Tajur – Ciawi – Cisarua hari ini.
+                        </p>
+                    @endif
                 </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-white">Lalu Lintas Terkini</span>
-                    <span class="text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20 font-bold">Padat</span>
-                </div>
-                <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Info rute: Tajur arah Ciawi padat di sekitar Ramayana Tajur karena antrean angkot ngetem.
-                </p>
-            </div>
-
-            <a href="/angkot" class="block w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs text-center transition">
+            <a href="{{ route('pulang.index') }}" class="rayon-btn-yellow w-full py-2.5 text-xs">
                 Gabung Rombongan Sekarang
             </a>
         </div>
 
     </div>
 
-    <!-- PARENTING & FOTOKOPI (2 KOLOM - TANPA ICON) -->
+    <!-- Parenting & Fotokopi -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- PARENTING & BK -->
-        <div class="lg:col-span-2 card-dark rounded-2xl p-5 border border-slate-800 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <!-- Literasi / Parenting -->
+        <div class="lg:col-span-2 rayon-card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b rayon-divider pb-3">
                 <div>
-                    <h3 class="text-base font-bold text-white">Bimbingan Konseling & Parenting</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Tips belajar, motivasi, dan pendampingan karakter</p>
+                    <h3 class="text-base font-bold rayon-text-main">Literasi &amp; Infografis Parenting</h3>
+                    <p class="text-xs rayon-text-muted mt-0.5">Tips belajar, motivasi, dan pendampingan karakter</p>
                 </div>
-                <a href="/parenting" class="text-xs text-amber-400 font-semibold hover:underline">
-                    Semua Artikel & Curhat &rarr;
+                <a href="{{ route('bk.index') }}" class="text-xs rayon-link shrink-0">
+                    Semua Materi &rarr;
                 </a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    <span class="text-[9px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">Tips Belajar</span>
-                    <h4 class="text-xs font-bold text-white line-clamp-2">Strategi Manajemen Waktu: Keseimbangan Tugas Kejuruan</h4>
-                    <p class="text-[10px] text-slate-400 line-clamp-2">Di SMK Wikrama, kedisiplinan dan tanggung jawab adalah nilai utama.</p>
-                </div>
-
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    <span class="text-[9px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">Kesehatan Mental</span>
-                    <h4 class="text-xs font-bold text-white line-clamp-2">Mengenali Burnout & Mengatasi Kelelahan Mental</h4>
-                    <p class="text-[10px] text-slate-400 line-clamp-2">Tuntutan deadline sertifikasi kejuruan terkadang memicu stres.</p>
-                </div>
-
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    <span class="text-[9px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">Parenting</span>
-                    <h4 class="text-xs font-bold text-white line-clamp-2">Panduan Parenting: Komunikasi Positif Orang Tua</h4>
-                    <p class="text-[10px] text-slate-400 line-clamp-2">Memasuki masa Praktek Kerja Lapangan (PKL), siswa membutuhkan dukungan.</p>
-                </div>
+                @forelse($recentArticles as $article)
+                    <div class="rayon-card-inner p-3.5 space-y-2">
+                        <span class="rayon-badge rayon-badge-yellow-soft">{{ $article->category }}</span>
+                        <h4 class="text-xs font-bold rayon-text-main line-clamp-2">{{ $article->title }}</h4>
+                        @if($article->content)
+                            <p class="text-[11px] rayon-text-muted line-clamp-2">{{ $article->content }}</p>
+                        @endif
+                    </div>
+                @empty
+                    <div class="col-span-full py-6 text-center text-xs rayon-text-muted">
+                        Belum ada materi literasi yang dipublikasikan.
+                    </div>
+                @endforelse
             </div>
         </div>
 
-        <!-- FOTOKOPI SEKITAR -->
-        <div class="card-dark rounded-2xl p-5 border border-slate-800 space-y-4 flex flex-col justify-between">
+        <!-- Fotokopi Sekitar -->
+        <div class="rayon-card p-5 space-y-4 flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h3 class="text-base font-bold text-white">Fotokopi & Cetak Tugas</h3>
-                    <span class="text-xs text-slate-400">3 Lokasi</span>
+                <div class="flex items-center justify-between border-b rayon-divider pb-3">
+                    <h3 class="text-base font-bold rayon-text-main">Fotokopi &amp; Cetak Tugas</h3>
+                    <span class="text-xs rayon-text-muted">{{ $photocopiesCount }} Lokasi</span>
                 </div>
 
                 <div class="space-y-2 mt-3">
-                    <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-white">Barokah Jaya Wikrama</div>
-                            <div class="text-[10px] text-slate-500">150m dari gerbang • Buka 06:00 - 21:00</div>
+                    <div class="rayon-card-inner p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold rayon-text-main truncate">Koperasi Mas Den</div>
+                            <div class="text-[10px] rayon-text-muted">Area Dalam SMK Wikrama</div>
                         </div>
-                        <span class="text-xs font-bold text-amber-400">Rp250/lbr</span>
+                        <span class="text-xs font-bold rayon-text-yellow shrink-0">Pelajar</span>
                     </div>
 
-                    <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-white">Digital Print Fast Tajur</div>
-                            <div class="text-[10px] text-slate-500">400m dari sekolah • Buka 07:00 - 22:00</div>
+                    <div class="rayon-card-inner p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold rayon-text-main truncate">Digital Print Fast Tajur</div>
+                            <div class="text-[10px] rayon-text-muted">Jalan Raya Tajur • 07:00 - 22:00</div>
                         </div>
-                        <span class="text-xs font-bold text-amber-400">Rp300/lbr</span>
+                        <span class="text-xs font-bold rayon-text-yellow shrink-0">Rp300/lbr</span>
                     </div>
 
-                    <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-white">Wikrama Mart Copy Center</div>
-                            <div class="text-[10px] text-slate-500">Dalam Kampus • Khusus Pelajar</div>
+                    <div class="rayon-card-inner p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold rayon-text-main truncate">PM Fotocopy &amp; Printing</div>
+                            <div class="text-[10px] rayon-text-muted">Gadog, Megamendung</div>
                         </div>
-                        <span class="text-xs font-bold text-amber-400">Rp200/lbr</span>
+                        <span class="text-xs font-bold rayon-text-yellow shrink-0">24 Jam</span>
                     </div>
                 </div>
             </div>
 
-            <a href="/fotokopi" class="block w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs text-center border border-slate-700 transition">
-                Buka Katalog & Matriks Harga
+            <a href="{{ route('photocopy.index') }}" class="rayon-btn-secondary w-full py-2 text-xs">
+                Buka Katalog &amp; Matriks Harga
             </a>
         </div>
 

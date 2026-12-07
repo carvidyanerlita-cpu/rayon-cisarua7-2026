@@ -23,4 +23,9 @@ class Photocopy extends Model
             'price_list' => 'array',
         ];
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(PhotocopyReview::class);
+    }
 }

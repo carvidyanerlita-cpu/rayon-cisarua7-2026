@@ -7,30 +7,33 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\PhotocopyController;
 use App\Http\Controllers\PiketController;
 use App\Http\Controllers\PulangBarengController;
+use App\Http\Controllers\KasController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\AchievementController;
+use App\Http\Controllers\SanctionEvidenceController;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root to dashboard
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-// Authentication & Quick Testing Switcher
+// Authentication dan Testing
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('quick-login');
 
-// Dashboard Utama
+// Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Absensi Piket & Sanksi Otomatis
+// Absensi Piket
 Route::prefix('piket')->name('piket.')->group(function () {
     Route::get('/', [PiketController::class, 'index'])->name('index');
     Route::post('/status', [PiketController::class, 'updateStatus'])->name('update-status');
     Route::post('/resolve-sanction/{member}', [PiketController::class, 'resolveSanction'])->name('resolve-sanction');
 });
 
-// Ruang Pulang Bareng & Transportasi
+// Ruang Pulang Bareng
 Route::prefix('pulang')->name('pulang.')->group(function () {
     Route::get('/', [PulangBarengController::class, 'index'])->name('index');
     Route::post('/join', [PulangBarengController::class, 'join'])->name('join');
@@ -38,13 +41,13 @@ Route::prefix('pulang')->name('pulang.')->group(function () {
     Route::post('/comment', [PulangBarengController::class, 'storeComment'])->name('comment');
 });
 
-// Bimbingan Konseling & Curhat Anonim
+// Bimbingan Konseling
 Route::prefix('bk')->name('bk.')->group(function () {
     Route::get('/', [BkController::class, 'index'])->name('index');
     Route::post('/article', [BkController::class, 'storeArticle'])->name('article.store');
     Route::post('/curhat', [BkController::class, 'storeCurhat'])->name('curhat.store');
     Route::post('/respond/{post}', [BkController::class, 'respondCurhat'])->name('curhat.respond');
-    Route::delete('/bk/{post}', [BkController::class, 'destroy'])->name('bk.destroy');
+    Route::delete('/{post}', [BkController::class, 'destroy'])->name('destroy');
 });
 
 Route::prefix('members')->name('members.')->middleware(['auth'])->group(function () {
@@ -56,9 +59,37 @@ Route::prefix('members')->name('members.')->middleware(['auth'])->group(function
     Route::post('/{member}/toggle-pkl', [MemberController::class, 'togglePkl'])->name('toggle-pkl');
 });
 
-// Layanan Fotokopi Sekitar
+//Fotokopi Sekitar
 Route::prefix('photocopy')->name('photocopy.')->group(function () {
     Route::get('/', [PhotocopyController::class, 'index'])->name('index');
     Route::post('/', [PhotocopyController::class, 'store'])->name('store');
     Route::delete('/{photocopy}', [PhotocopyController::class, 'destroy'])->name('destroy');
 });
+
+// Kas Rayon
+Route::prefix('kas')->name('kas.')->group(function () {
+    Route::get('/', [KasController::class, 'index'])->name('index');
+    Route::post('/period', [KasController::class, 'storePeriod'])->name('period.store');
+    Route::post('/payment', [KasController::class, 'storePayment'])->name('payment.store');
+    Route::post('/expense', [KasController::class, 'storeExpense'])->name('expense.store');
+});
+
+// Inventaris & Peminjaman
+Route::prefix('inventaris')->name('inventaris.')->group(function () {
+    Route::get('/', [InventoryController::class, 'index'])->name('index');
+    Route::post('/', [InventoryController::class, 'store'])->name('store');
+    Route::post('/loan', [InventoryController::class, 'storeLoan'])->name('loan.store');
+    Route::post('/return/{loan}', [InventoryController::class, 'returnLoan'])->name('loan.return');
+});
+
+// Prestasi Siswa
+Route::prefix('prestasi')->name('prestasi.')->group(function () {
+    Route::get('/', [AchievementController::class, 'index'])->name('index');
+    Route::post('/', [AchievementController::class, 'store'])->name('store');
+    Route::delete('/{achievement}', [AchievementController::class, 'destroy'])->name('destroy');
+});
+
+// Bukti Sanksi & Ulasan Fotokopi
+Route::post('/piket/evidence', [SanctionEvidenceController::class, 'store'])->name('piket.evidence.store');
+Route::post('/piket/evidence/{evidence}/verify', [SanctionEvidenceController::class, 'verify'])->name('piket.evidence.verify');
+Route::post('/photocopy/{photocopy}/review', [PhotocopyController::class, 'storeReview'])->name('photocopy.review.store');

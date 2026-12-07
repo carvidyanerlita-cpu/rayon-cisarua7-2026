@@ -12,18 +12,19 @@ class PhotocopyController extends Controller
 {
     public function index(): View
     {
-        $photocopies = Photocopy::latest()->get();
+        $photocopies = Photocopy::with('reviews.member')->latest()->get();
 
         return view('photocopy.index', compact('photocopies'));
     }
 
     public function store(Request $request): RedirectResponse
-    {
-        $user = Auth::user();
-        if (! $user || ! $user->isAdmin()) {
-            return redirect()->route('photocopy.index')
-                ->with('error', 'Hanya Pengurus/Admin yang berhak menambahkan lokasi fotokopi.');
-        }
+{
+    /** @var \App\Models\User|null $user */
+    $user = Auth::user();
+    if (! $user || ! $user->isAdmin()) {
+        return redirect()->route('photocopy.index')
+            ->with('error', 'Hanya Pengurus/Admin yang berhak menambahkan lokasi fotokopi.');
+    }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -60,6 +61,7 @@ class PhotocopyController extends Controller
 
     public function destroy(Photocopy $photocopy): RedirectResponse
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         if (! $user || ! $user->isAdmin()) {
             return redirect()->route('photocopy.index')
@@ -71,5 +73,19 @@ class PhotocopyController extends Controller
 
         return redirect()->route('photocopy.index')
             ->with('success', "Data {$name} berhasil dihapus.");
+    }
+
+    public function storeReview(Request $request, \App\Models\Photocopy $photocopy)
+    {
+        $validated = $request->validate([
+            'member_id' => ['required', 'exists:members,id'],
+            'rating' => ['required', 'numeric', 'min:1', 'max:5'],
+            'comment' => ['required', 'string'],
+        ]);
+
+        $validated['photocopy_id'] = $photocopy->id;
+        \App\Models\PhotocopyReview::create($validated);
+
+        return redirect()->route('photocopy.index')->with('success', 'Ulasan berhasil ditambahkan.');
     }
 }
