@@ -27,7 +27,7 @@
                 <img src="{{ asset('images/logo-c7.jpeg') }}" alt="Logo" class="h-10 w-10 rounded-full object-cover border border-slate-300">
                 <div>
                     <h1 class="text-xl font-extrabold">SiCisarua7</h1>
-                    <p class="text-xs text-slate-700">Portal Rayon Cisarua 7</p>
+                    <p class="text-xs text-[#FFDE42] font-semibold">Portal Rayon Cisarua 7</p>
                 </div>
             </a>
 
@@ -35,7 +35,7 @@
                 @auth
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
-                        <span class="text-xs font-semibold mr-2">{{ Auth::user()->name }}</span>
+                        <span class="text-xs font-semibold text-white mr-2">{{ Auth::user()->name }}</span>
                         <button type="submit" class="rayon-btn-primary text-xs">Keluar</button>
                     </form>
                 @else

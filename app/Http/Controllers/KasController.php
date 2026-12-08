@@ -15,6 +15,7 @@ class KasController extends Controller
     public function index()
     {
         $periods = KasPeriod::with('payments.member')->latest()->get();
+        $payments = KasPayment::with(['member', 'period'])->latest()->get();
         $expenses = KasExpense::with(['user', 'photocopy'])->latest()->get();
         $members = Member::orderBy('name')->get();
         $photocopies = Photocopy::all();
@@ -24,13 +25,17 @@ class KasController extends Controller
         $saldoKas = $totalPemasukan - $totalPengeluaran;
 
         return view('kas.index', compact(
-            'periods', 'expenses', 'members', 'photocopies',
+            'periods', 'payments', 'expenses', 'members', 'photocopies',
             'totalPemasukan', 'totalPengeluaran', 'saldoKas'
         ));
     }
 
     public function storePeriod(Request $request)
     {
+        if (!Auth::check() || !Auth::user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menambahkan periode kas.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string'],
             'amount' => ['required', 'numeric'],
@@ -43,6 +48,10 @@ class KasController extends Controller
 
     public function storePayment(Request $request)
     {
+        if (!Auth::check() || !Auth::user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mencatat pembayaran kas.');
+        }
+
         $validated = $request->validate([
             'kas_period_id' => ['required', 'exists:kas_periods,id'],
             'member_id' => ['required', 'exists:members,id'],
@@ -67,6 +76,10 @@ class KasController extends Controller
 
     public function storeExpense(Request $request)
     {
+        if (!Auth::check() || !Auth::user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mencatat pengeluaran kas.');
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string'],
             'amount' => ['required', 'numeric'],
@@ -75,9 +88,21 @@ class KasController extends Controller
             'note' => ['nullable', 'string'],
         ]);
 
-        $validated['user_id'] = Auth::id() ?? 1;
+        $validated['user_id'] = Auth::id();
         KasExpense::create($validated);
 
         return redirect()->route('kas.index')->with('success', 'Pengeluaran kas dicatat.');
+    }
+
+    public function destroyExpense($id)
+    {
+        if (!Auth::check() || !Auth::user()->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menghapus pengeluaran kas.');
+        }
+
+        $expense = KasExpense::findOrFail($id);
+        $expense->delete();
+
+        return redirect()->route('kas.index')->with('success', 'Catatan pengeluaran berhasil dihapus.');
     }
 }

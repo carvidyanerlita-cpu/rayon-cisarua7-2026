@@ -1,82 +1,265 @@
+
 :root {
-    --bg-main: #FFF9D2;        /* Latar halaman kuning pastel */
-    --bg-card: #FFFFFF;        /* Kartu & tabel putih bersih */
-    --bg-warm: #FFEBCC;        /* Sorotan krem hangat */
-    --bg-blue-soft: #BFDDF0;   /* Header & kepala tabel biru muda */
-    --accent-blue: #8CC0EB;    /* Tombol utama & garis pembatas */
-    --text-dark: #1E293B;
-    --text-muted: #64748B;
+    --navy-deep: #111FA2;
+    --blue-vivid: #5478FF;
+    --sky-bright: #53CBF3;
+    --yellow-bright: #FFDE42;
+    --bg-page: #F4F7FF;
+    --bg-card: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --border-soft: #CBD5E1;
 }
 
 body.rayon-body {
-    background-color: var(--bg-main);
-    color: var(--text-dark);
+    background-color: var(--bg-page);
+    color: var(--text-main);
     font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-.rayon-topbar { background-color: var(--bg-warm); border-bottom: 1px solid #E2E8F0; }
-.rayon-header { background-color: var(--bg-blue-soft); border-bottom: 2px solid var(--accent-blue); }
-.rayon-navbar { background-color: #FFFFFF; border-bottom: 1px solid #CBD5E1; }
+/* Topbar, Header & Navbar */
+.rayon-topbar { background-color: var(--navy-deep); color: #FFFFFF; }
+.rayon-header { background: linear-gradient(135deg, #111FA2 0%, #5478FF 100%); color: #FFFFFF; border-bottom: 3px solid var(--yellow-bright); }
+.rayon-navbar { background-color: #FFFFFF; border-bottom: 1px solid var(--border-soft); }
 
-.rayon-nav-link {
-    padding: 0.45rem 0.85rem;
-    border-radius: 0.5rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    white-space: nowrap;
-}
-.rayon-nav-link:hover { background-color: var(--bg-main); }
-.rayon-nav-link.active { background-color: var(--accent-blue); color: #0F172A; }
+.rayon-nav-link { padding: 0.5rem 0.95rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--navy-deep); white-space: nowrap; }
+.rayon-nav-link:hover { background-color: #E0F2FE; }
+.rayon-nav-link.active { background-color: var(--yellow-bright); color: var(--navy-deep); }
 
+/* Card & Sub-card (rayon-card-inner) */
 .rayon-card {
     background-color: var(--bg-card);
+    border: 1.5px solid #D8E2FF;
+    border-radius: 0.85rem;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(17, 31, 162, 0.04);
+}
+.rayon-card-warm { background-color: #FFFBEB; border: 1.5px solid var(--yellow-bright); border-radius: 0.85rem; padding: 1.25rem; }
+.rayon-card-inner { background-color: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 0.65rem; }
+
+/* Teks & Pembatas */
+.rayon-text-main { color: var(--text-main); }
+.rayon-text-muted { color: var(--text-muted); }
+.rayon-text-accent { color: var(--navy-deep); }
+.rayon-text-danger { color: #DC2626; }
+.rayon-divider { border-color: #E2E8F0; }
+
+/* Card Mini / Pil Status Kehadiran */
+.rayon-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    background-color: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 0.6rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.rayon-stat-pill.hadir { background-color: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+.rayon-stat-pill.izin  { background-color: #EFF6FF; border-color: #93C5FD; color: #1E40AF; }
+.rayon-stat-pill.sakit { background-color: #FEFCE8; border-color: #FDE047; color: #854D0E; }
+.rayon-stat-pill.alpa  { background-color: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+.rayon-stat-pill.pkl   { background-color: #F0F9FF; border-color: var(--sky-bright); color: var(--navy-deep); }
+
+/* Tombol Filter Hari & Kategori */
+.rayon-filter-btn {
+    display: inline-block;
+    padding: 0.38rem 0.8rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background-color: #F1F5F9;
+    color: var(--text-main);
     border: 1px solid #CBD5E1;
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+    cursor: pointer;
 }
+.rayon-filter-btn:hover { background-color: #E0F2FE; border-color: var(--sky-bright); }
+.rayon-filter-btn.active { background-color: var(--blue-vivid); color: #FFFFFF; border-color: var(--navy-deep); }
 
-.rayon-card-warm {
-    background-color: var(--bg-warm);
-    border: 1px solid #F3D5A5;
-    border-radius: 0.75rem;
-    padding: 1.25rem;
+/* Tombol Aksi (Kuning, Biru, Sekunder, Ikon) */
+.rayon-btn-primary, .rayon-btn-yellow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--yellow-bright);
+    color: var(--navy-deep);
+    font-weight: 800;
+    border-radius: 0.5rem;
+    padding: 0.45rem 1rem;
+    border: 1.5px solid #EAB308;
+    cursor: pointer;
 }
+.rayon-btn-primary:hover, .rayon-btn-yellow:hover { background-color: #FACC15; }
 
-.rayon-btn-primary {
-    background-color: var(--accent-blue);
-    color: #0F172A;
+.rayon-btn-blue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--blue-vivid);
+    color: #FFFFFF;
     font-weight: 700;
     border-radius: 0.5rem;
     padding: 0.45rem 1rem;
-    border: 1px solid #5B9BD5;
+    border: 1px solid var(--navy-deep);
     cursor: pointer;
 }
-.rayon-btn-primary:hover { background-color: #76B2E3; }
 
-.rayon-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-.rayon-table th {
-    background-color: var(--bg-blue-soft);
-    color: var(--text-dark);
+.rayon-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #F1F5F9;
+    color: var(--navy-deep);
     font-weight: 700;
-    text-align: left;
-    padding: 0.7rem;
-    border-bottom: 1px solid var(--accent-blue);
-}
-.rayon-table td { padding: 0.7rem; border-bottom: 1px solid #E2E8F0; }
-
-.rayon-input {
-    width: 100%;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.9rem;
     border: 1px solid #CBD5E1;
+    cursor: pointer;
+}
+.rayon-btn-secondary:hover { background-color: #E2E8F0; }
+
+.rayon-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.45rem;
+    background-color: #EFF6FF;
+    color: var(--navy-deep);
+    border: 1px solid #BFDBFE;
+    font-weight: 700;
+    cursor: pointer;
+}
+.rayon-btn-icon-danger { background-color: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+
+/* Badge / Label Kecil */
+.rayon-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 0.4rem; font-size: 0.7rem; font-weight: 700; }
+.rayon-badge-pill { border-radius: 9999px; }
+.rayon-badge-neutral { background-color: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.rayon-badge-info { background-color: #E0F2FE; color: var(--navy-deep); border: 1px solid var(--sky-bright); }
+.rayon-badge-success { background-color: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.rayon-badge-warning, .rayon-badge-yellow-soft { background-color: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; }
+.rayon-badge-danger { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+/* Form Input, Select & Label */
+.rayon-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--navy-deep); margin-bottom: 0.3rem; }
+.rayon-input, .rayon-select {
+    width: 100%;
+    border: 1.5px solid #CBD5E1;
     border-radius: 0.5rem;
     padding: 0.45rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     background-color: #FFFFFF;
+    color: var(--text-main);
+}
+.rayon-input:focus, .rayon-select:focus { outline: none; border-color: var(--blue-vivid); }
+
+/* Tabel */
+.rayon-table-wrap { width: 100%; overflow-x: auto; }
+.rayon-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.rayon-table th { background-color: #E0F2FE; color: var(--navy-deep); font-weight: 800; text-align: left; padding: 0.75rem; border-bottom: 2px solid var(--sky-bright); }
+.rayon-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid #E2E8F0; }
+
+/* WhatsApp Generator Box */
+.rayon-wa-box {
+    width: 100%;
+    min-height: 280px;
+    max-height: 380px;
+    background-color: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 0.65rem;
+    padding: 0.85rem;
+    font-family: monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-y: auto;
+    resize: none;
 }
 
-.rayon-alert-success { background-color: #DCFCE7; border: 1px solid #86EFAC; color: #166534; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
-.rayon-alert-danger { background-color: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
-.rayon-footer { background-color: var(--bg-blue-soft); border-top: 1px solid var(--accent-blue); margin-top: auto; }
+/* Modal Pop-up (Untuk Tambah/Edit Anggota & Gabung Pulang) */
+[x-cloak] { display: none !important; }
+.rayon-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 50;
+}
+.rayon-modal {
+    background-color: #FFFFFF;
+    border: 2px solid var(--blue-vivid);
+    border-radius: 0.85rem;
+    padding: 1.25rem;
+    width: 100%;
+    box-shadow: 0 10px 25px rgba(17, 31, 162, 0.2);
+}
+
+/* Alert & Footer */
+.rayon-alert-success { background-color: #DCFCE7; border: 1.5px solid #4ADE80; color: #166534; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+.rayon-alert-danger  { background-color: #FEE2E2; border: 1.5px solid #F87171; color: #991B1B; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+.rayon-footer { background-color: var(--navy-deep); color: #FFFFFF; border-top: 3px solid var(--yellow-bright); margin-top: auto; }
+
+/*BK, Dashboard, Input File */
+.rayon-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.rayon-text-yellow {
+    color: var(--navy-deep);
+}
+
+.rayon-link {
+    color: var(--blue-vivid);
+    font-weight: 700;
+}
+.rayon-link:hover {
+    color: var(--navy-deep);
+    text-decoration: underline;
+}
+
+.rayon-badge-primary {
+    background-color: #DBEAFE;
+    color: var(--navy-deep);
+    border: 1px solid #93C5FD;
+}
+
+.rayon-textarea {
+    width: 100%;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    background-color: #FFFFFF;
+    color: var(--text-main);
+}
+.rayon-textarea:focus {
+    outline: none;
+    border-color: var(--blue-vivid);
+}
+
+.rayon-file-input {
+    width: 100%;
+    font-size: 0.8rem;
+    padding: 0.4rem;
+    border: 1.5px dashed #94A3B8;
+    border-radius: 0.5rem;
+    background-color: #F8FAFC;
+}
+
+.rayon-card-interactive {
+    transition: transform 0.15s, border-color 0.15s;
+}
+.rayon-card-interactive:hover {
+    border-color: var(--blue-vivid);
+}

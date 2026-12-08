@@ -33,7 +33,7 @@ Route::prefix('piket')->name('piket.')->group(function () {
     Route::post('/resolve-sanction/{member}', [PiketController::class, 'resolveSanction'])->name('resolve-sanction');
 });
 
-// Ruang Pulang Bareng
+// Pulang Bareng
 Route::prefix('pulang')->name('pulang.')->group(function () {
     Route::get('/', [PulangBarengController::class, 'index'])->name('index');
     Route::post('/join', [PulangBarengController::class, 'join'])->name('join');
@@ -50,6 +50,7 @@ Route::prefix('bk')->name('bk.')->group(function () {
     Route::delete('/{post}', [BkController::class, 'destroy'])->name('destroy');
 });
 
+// Data Anggota
 Route::prefix('members')->name('members.')->middleware(['auth'])->group(function () {
     Route::get('/', [MemberController::class, 'index'])->name('index');
     Route::post('/', [MemberController::class, 'store'])->name('store');
@@ -59,22 +60,36 @@ Route::prefix('members')->name('members.')->middleware(['auth'])->group(function
     Route::post('/{member}/toggle-pkl', [MemberController::class, 'togglePkl'])->name('toggle-pkl');
 });
 
-//Fotokopi Sekitar
+// Fotokopi
 Route::prefix('photocopy')->name('photocopy.')->group(function () {
     Route::get('/', [PhotocopyController::class, 'index'])->name('index');
     Route::post('/', [PhotocopyController::class, 'store'])->name('store');
     Route::delete('/{photocopy}', [PhotocopyController::class, 'destroy'])->name('destroy');
 });
 
-// Kas Rayon
+// Kas Rayon 
 Route::prefix('kas')->name('kas.')->group(function () {
     Route::get('/', [KasController::class, 'index'])->name('index');
-    Route::post('/period', [KasController::class, 'storePeriod'])->name('period.store');
-    Route::post('/payment', [KasController::class, 'storePayment'])->name('payment.store');
-    Route::post('/expense', [KasController::class, 'storeExpense'])->name('expense.store');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/period', [KasController::class, 'storePeriod'])->name('period.store');
+        Route::post('/payment', [KasController::class, 'storePayment'])->name('payment.store');
+        Route::post('/expense', [KasController::class, 'storeExpense'])->name('expense.store');
+        Route::delete('/expense/{id}', [KasController::class, 'destroyExpense'])->name('expense.destroy');
+    });
 });
 
-// Inventaris & Peminjaman
+// Prestasi Siswa
+Route::prefix('prestasi')->name('prestasi.')->group(function () {
+    Route::get('/', [AchievementController::class, 'index'])->name('index');
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/', [AchievementController::class, 'store'])->name('store');
+        Route::delete('/{achievement}', [AchievementController::class, 'destroy'])->name('destroy');
+    });
+});
+
+// Inventaris
 Route::prefix('inventaris')->name('inventaris.')->group(function () {
     Route::get('/', [InventoryController::class, 'index'])->name('index');
     Route::post('/', [InventoryController::class, 'store'])->name('store');
@@ -82,14 +97,7 @@ Route::prefix('inventaris')->name('inventaris.')->group(function () {
     Route::post('/return/{loan}', [InventoryController::class, 'returnLoan'])->name('loan.return');
 });
 
-// Prestasi Siswa
-Route::prefix('prestasi')->name('prestasi.')->group(function () {
-    Route::get('/', [AchievementController::class, 'index'])->name('index');
-    Route::post('/', [AchievementController::class, 'store'])->name('store');
-    Route::delete('/{achievement}', [AchievementController::class, 'destroy'])->name('destroy');
-});
-
-// Bukti Sanksi & Ulasan Fotokopi
+// Bukti Sanksi
 Route::post('/piket/evidence', [SanctionEvidenceController::class, 'store'])->name('piket.evidence.store');
 Route::post('/piket/evidence/{evidence}/verify', [SanctionEvidenceController::class, 'verify'])->name('piket.evidence.verify');
 Route::post('/photocopy/{photocopy}/review', [PhotocopyController::class, 'storeReview'])->name('photocopy.review.store');

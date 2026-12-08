@@ -3,14 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLoginForm(): View|RedirectResponse
+    public function showLoginForm()
     {
         if (Auth::check()) {
             return redirect()->route('dashboard');
@@ -19,20 +17,18 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        $remember = (bool) $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
+                ->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
         }
 
         return back()->withErrors([
@@ -40,31 +36,35 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Anda telah berhasil keluar dari sistem.');
+        return redirect()->route('dashboard')->with('success', 'Anda telah berhasil keluar dari sistem.');
     }
 
-    public function quickLogin(string $role): RedirectResponse
+    public function quickLogin($role)
     {
-        $allowed = ['admin', 'gurubk', 'siswa'];
-        if (! in_array($role, $allowed, true)) {
+        if (!in_array($role, ['admin', 'siswa'])) {
             return redirect()->route('login');
         }
 
-        $user = User::where('role', $role)->first();
-        if ($user) {
-            Auth::login($user);
-            request()->session()->regenerate();
+        // Cari user berdasarkan role, jika belum ada otomatis dibuatkan
+        $user = User::firstOrCreate(
+            ['role' => $role],
+            [
+                'name' => $role === 'admin' ? 'Admin Rayon Cisarua 7' : 'Siswa Cisarua 7',
+                'email' => $role . '@sicisarua7.test',
+                'password' => bcrypt('password'),
+            ]
+        );
 
-            return redirect()->route('dashboard')
-                ->with('success', 'Beralih ke mode: '.strtoupper($role).' ('.$user->name.')');
-        }
+        Auth::login($user);
+        request()->session()->regenerate();
 
-        return redirect()->route('login')->with('error', 'Akun tidak ditemukan.');
+        return redirect()->route('dashboard')
+            ->with('success', 'Berhasil masuk sebagai ' . strtoupper($role) . ' (' . $user->name . ')');
     }
 }

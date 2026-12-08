@@ -3,7 +3,7 @@
 @section('title', 'Absensi Piket & Sanksi Otomatis')
 
 @section('content')
-<div class="space-y-6" x-data="{ copySuccess: false, waText: @js($waText) }">
+<div class="space-y-6">
 
     <!-- Header & Ringkasan Status -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -16,12 +16,12 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <span class="rayon-badge rayon-badge-pill rayon-badge-success">{{ $totalHadir }} Hadir</span>
-            <span class="rayon-badge rayon-badge-pill rayon-badge-warning">{{ $totalIzin }} Izin</span>
-            <span class="rayon-badge rayon-badge-pill rayon-badge-primary">{{ $totalSakit }} Sakit</span>
-            <span class="rayon-badge rayon-badge-pill rayon-badge-danger">{{ $totalAlpa }} Alpa (Sanksi)</span>
-            <span class="rayon-badge rayon-badge-pill rayon-badge-info">{{ $totalPkl }} Sedang PKL</span>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="rayon-stat-pill hadir">{{ $hadirCount ?? 0 }} Hadir</span>
+            <span class="rayon-stat-pill izin">{{ $izinCount ?? 0 }} Izin</span>
+            <span class="rayon-stat-pill sakit">{{ $sakitCount ?? 0 }} Sakit</span>
+            <span class="rayon-stat-pill alpa">{{ $alpaCount ?? 0 }} Alpa (Sanksi)</span>
+            <span class="rayon-stat-pill pkl">{{ $pklCount ?? 0 }} Sedang PKL</span>
         </div>
     </div>
 
@@ -34,25 +34,21 @@
                         Pilih Tanggal:
                     </label>
                     <input type="date"
-                           id="date"
-                           name="date"
-                           value="{{ $selectedDate }}"
-                           onchange="this.form.submit()"
-                           class="rayon-input !w-auto">
+                        id="date"
+                        name="date"
+                        value="{{ $selectedDate }}"
+                        onchange="this.form.submit()"
+                        class="rayon-input !w-auto">
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider rayon-text-accent whitespace-nowrap">
-                        Filter Hari Piket:
-                    </span>
-                    <div class="rayon-filter-group">
-                        @foreach(['Semua', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $dayOpt)
-                            <a href="{{ route('piket.index', ['day' => $dayOpt, 'date' => $selectedDate]) }}"
-                               class="rayon-filter-btn {{ $selectedDay === $dayOpt ? 'active' : '' }}">
-                                {{ $dayOpt }}
-                            </a>
-                        @endforeach
-                    </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-600 mr-1">FILTER HARI:</span>
+                    @foreach(['Semua', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $hari)
+                    <a href="{{ route('piket.index', ['day' => $hari, 'date' => request('date')]) }}"
+                        class="rayon-filter-btn {{ (request('day', 'Semua') === $hari) ? 'active' : '' }}">
+                        {{ $hari }}
+                    </a>
+                    @endforeach
                 </div>
             </div>
 
@@ -95,10 +91,17 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($members as $member)
+                        @if($members->count() > 0)
+                            @foreach($members as $member)
                             @php
                                 $log = $member->piketLogs->first();
-                                $currentStatus = $log?->status ?? ($member->is_pkl ? 'PKL' : 'Hadir');
+                                if ($log) {
+                                    $currentStatus = $log->status;
+                                    $currentNotes = $log->notes;
+                                } else {
+                                    $currentStatus = $member->is_pkl ? 'PKL' : 'Hadir';
+                                    $currentNotes = '';
+                                }
                             @endphp
                             <tr>
                                 <td class="font-mono rayon-text-muted">{{ $member->nis }}</td>
@@ -151,11 +154,11 @@
                                         <span class="text-[11px] rayon-text-muted italic">Praktek Kerja Lapangan</span>
                                     @else
                                         <input type="text"
-                                               name="notes"
-                                               form="form-piket-{{ $member->id }}"
-                                               value="{{ $log?->notes }}"
-                                               placeholder="Keterangan dispensasi..."
-                                               class="rayon-input !py-1.5 min-w-[140px]">
+                                            name="notes"
+                                            form="form-piket-{{ $member->id }}"
+                                            value="{{ $currentNotes }}"
+                                            placeholder="Keterangan dispensasi..."
+                                            class="rayon-input !py-1.5 min-w-[140px]">
                                     @endif
                                 </td>
 
@@ -164,61 +167,53 @@
                                         <span class="text-[11px] rayon-text-muted">Terkunci</span>
                                     @else
                                         <button type="submit"
-                                                form="form-piket-{{ $member->id }}"
-                                                class="rayon-btn-yellow px-3 py-1.5 text-xs">
+                                            form="form-piket-{{ $member->id }}"
+                                            class="rayon-btn-yellow px-3 py-1.5 text-xs">
                                             Simpan
                                         </button>
                                     @endif
                                 </td>
                             </tr>
-                        @empty
+                            @endforeach
+                        @else
                             <tr>
                                 <td colspan="6" class="py-8 text-center rayon-text-muted">
                                     Tidak ada data anggota ditemukan untuk filter ini.
                                 </td>
                             </tr>
-                        @endforelse
+                        @endif
                     </tbody>
                 </table>
             </div>
         </div>
 
         <!-- WhatsApp Generator -->
-        <div class="rayon-card p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-                <div class="flex items-center justify-between border-b rayon-divider pb-3">
+        <div class="rayon-card flex flex-col justify-between h-full">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <div>
-                        <h3 class="text-base font-bold rayon-text-main">WhatsApp Generator</h3>
-                        <p class="text-[11px] rayon-text-muted">Format Laporan Otomatis Rayon</p>
+                        <h3 class="font-extrabold text-base text-[#111FA2]">WhatsApp Generator</h3>
+                        <p class="text-xs text-slate-500">Format Laporan Otomatis Rayon</p>
                     </div>
-                    <span class="rayon-badge rayon-badge-success">Siap Salin</span>
+                    <button type="button" onclick="salinLaporanWA()" class="rayon-btn-primary text-xs">
+                        Salin Teks
+                    </button>
                 </div>
 
-                <textarea readonly
-                          rows="16"
-                          class="rayon-textarea font-sans leading-relaxed resize-none select-all">{{ $waText }}</textarea>
-            </div>
-
-            <div class="space-y-2">
-                <button type="button"
-                        @click="
-                            navigator.clipboard.writeText(waText);
-                            copySuccess = true;
-                            setTimeout(() => copySuccess = false, 2500);
-                        "
-                        class="w-full py-2.5 px-4 text-xs"
-                        :class="copySuccess ? 'rayon-btn-primary' : 'rayon-btn-yellow'">
-                    <span x-show="!copySuccess">Salin Teks Laporan WhatsApp</span>
-                    <span x-show="copySuccess">Teks Berhasil Disalin!</span>
-                </button>
-
-                <p class="text-center text-[10px] rayon-text-muted">
-                    Tempel langsung (Ctrl+V) di grup WhatsApp Rayon Cisarua 7.
-                </p>
+                <textarea id="wa-report-text" class="rayon-wa-box" readonly>{{ $waText }}</textarea>
             </div>
         </div>
 
     </div>
 
 </div>
+
+<script>
+function salinLaporanWA() {
+    const teks = document.getElementById('wa-report-text');
+    teks.select();
+    navigator.clipboard.writeText(teks.value);
+    alert('Laporan piket berhasil disalin!');
+}
+</script>
 @endsection
