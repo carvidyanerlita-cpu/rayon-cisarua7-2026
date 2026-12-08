@@ -14,6 +14,7 @@
             <p class="text-xs rayon-text-muted max-w-2xl mt-1 leading-relaxed">
                 Koordinasi rombongan pulang bersama sesama anak Cisarua rute Tajur &ndash; Ciawi &ndash; Megamendung &ndash; Cisarua.
             </p>
+            <div class="text-xs font-bold rayon-text-accent wib-live-clock mt-1.5">Memuat waktu WIB...</div>
         </div>
 
         <button type="button"
@@ -37,7 +38,7 @@
                     <span class="rayon-badge rayon-badge-yellow-soft">Rp 4.000</span>
                 </div>
                 <p class="text-[11px] rayon-text-main"><strong>Rute:</strong> Tajur (Wikrama) &rightleftharpoons; Ciawi</p>
-                <p class="text-[10px] rayon-text-muted">Titik naik seberang gerbang Wikrama (5-10 menit).</p>
+                <p class="text-[10px] rayon-text-muted">Titik naik gang plang Wikrama (5-10 menit).</p>
             </div>
 
             <div class="rayon-card-inner p-4 space-y-2">

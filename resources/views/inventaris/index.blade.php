@@ -3,7 +3,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <h2 class="text-xl font-extrabold">Inventaris &amp; Peminjaman Barang</h2>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h2 class="text-xl font-extrabold">Inventaris &amp; Peminjaman Barang</h2>
+            <p class="text-xs rayon-text-muted mt-0.5">Pengelolaan stok perlengkapan Rayon Cisarua 7 dan pencatatan peminjaman anggota.</p>
+        </div>
+        <a href="{{ route('inventaris.export-pdf') }}" class="rayon-btn-secondary px-3 py-1.5 text-xs self-start sm:self-auto">
+            Export PDF
+        </a>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <form action="{{ route('inventaris.store') }}" method="POST" class="rayon-card space-y-3">
@@ -36,9 +44,35 @@
                 @endforeach
             </select>
             <input type="number" name="quantity" value="1" min="1" class="rayon-input" required>
-            <input type="date" name="loan_date" class="rayon-input" required>
+            <input type="date" name="loan_date" value="{{ \Carbon\Carbon::now('Asia/Jakarta')->toDateString() }}" class="rayon-input" required>
             <button type="submit" class="rayon-btn-primary text-xs">Catat Pinjaman</button>
         </form>
+    </div>
+
+    <div class="rayon-card overflow-x-auto">
+        <h3 class="font-bold text-sm mb-3">Daftar Stok Barang Rayon</h3>
+        <table class="rayon-table">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama Barang</th>
+                    <th>Stok Tersedia</th>
+                    <th>Kondisi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($inventories as $inv)
+                <tr>
+                    <td class="font-mono text-xs">{{ $inv->code }}</td>
+                    <td class="font-semibold">{{ $inv->name }}</td>
+                    <td>{{ $inv->stock }}</td>
+                    <td>{{ str_replace('_', ' ', ucfirst($inv->condition)) }}</td>
+                </tr>
+                @empty
+                <tr><td colspan="4" class="text-center text-slate-500">Belum ada barang inventaris terdaftar.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 
     <div class="rayon-card overflow-x-auto">
@@ -57,8 +91,8 @@
             <tbody>
                 @forelse($loans as $loan)
                 <tr>
-                    <td class="font-semibold">{{ $loan->inventory->name }}</td>
-                    <td>{{ $loan->member->name }}</td>
+                    <td class="font-semibold">{{ $loan->inventory?->name ?? '-' }}</td>
+                    <td>{{ $loan->member?->name ?? '-' }}</td>
                     <td>{{ $loan->quantity }}</td>
                     <td>{{ $loan->loan_date }}</td>
                     <td>{{ ucfirst($loan->status) }}</td>

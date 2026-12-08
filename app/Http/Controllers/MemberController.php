@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -16,6 +19,7 @@ class MemberController extends Controller
         $search = $request->input('search');
         $piketDay = $request->input('piket_day');
         $statusPkl = $request->input('is_pkl');
+        $statusFilter = $request->input('status');
 
         $query = Member::query();
 
@@ -30,7 +34,13 @@ class MemberController extends Controller
             $query->where('piket_day', $piketDay);
         }
 
-        if ($statusPkl !== null && $statusPkl !== '') {
+        if ($statusFilter === 'aktif') {
+            $query->where('is_pkl', false);
+        } elseif ($statusFilter === 'pkl') {
+            $query->where('is_pkl', true);
+        } elseif ($statusFilter === 'sanksi') {
+            $query->where('sanction_active', true);
+        } elseif ($statusPkl !== null && $statusPkl !== '') {
             $query->where('is_pkl', (bool) $statusPkl);
         }
 
@@ -45,13 +55,14 @@ class MemberController extends Controller
             'search',
             'piketDay',
             'statusPkl',
+            'statusFilter',
             'totalMembers',
             'totalPkl',
             'totalSanctioned'
         ));
-}
+    }
 
-public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'nis' => ['required', 'string', 'max:20', 'unique:members,nis'],
@@ -60,13 +71,23 @@ public function store(Request $request): RedirectResponse
             'is_pkl' => ['nullable', 'boolean'],
         ]);
 
-        // Mengambil nilai boolean dengan lebih bersih
         $validated['is_pkl'] = $request->boolean('is_pkl');
 
-        Member::create($validated);
+        $member = Member::create($validated);
+
+        // Otomatis buatkan akun login siswa (email sekolah & password awal = NIS)
+        $email = Str::slug($member->name, '') . '@smkwikrama.sch.id';
+        User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => $member->name,
+                'password' => Hash::make($member->nis),
+                'role' => 'siswa',
+            ]
+        );
 
         return redirect()->route('members.index')
-            ->with('success', "Anggota {$validated['name']} berhasil ditambahkan ke Rayon Cisarua 7.");
+            ->with('success', "Anggota {$member->name} berhasil ditambahkan & akun login ({$email}) telah dibuat.");
     }
 
     public function update(Request $request, Member $member): RedirectResponse
@@ -85,11 +106,10 @@ public function store(Request $request): RedirectResponse
         $validated['is_pkl'] = $request->boolean('is_pkl');
         $validated['sanction_active'] = $sanctionActive;
 
-        // Logika tanggal sanksi otomatis jika diaktifkan dari modal edit
-        if (!$sanctionActive) {
+        if (! $sanctionActive) {
             $validated['sanction_until'] = null;
         } elseif (empty($validated['sanction_until'])) {
-            $validated['sanction_until'] = Carbon::today()->addDays(7)->format('Y-m-d');
+            $validated['sanction_until'] = Carbon::now('Asia/Jakarta')->addDays(7)->toDateString();
         }
 
         $member->update($validated);
@@ -118,7 +138,7 @@ public function store(Request $request): RedirectResponse
         } else {
             $member->update([
                 'sanction_active' => true,
-                'sanction_until' => Carbon::today()->addDays(7)->format('Y-m-d'),
+                'sanction_until' => Carbon::now('Asia/Jakarta')->addDays(7)->toDateString(),
             ]);
             $msg = "Sanksi 7 hari untuk {$member->name} diaktifkan.";
         }

@@ -14,31 +14,23 @@ class PulangBarengController extends Controller
 {
     public function index(): View
     {
-        $today = Carbon::today()->format('Y-m-d');
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
 
-        $rombongan1600 = PulangBareng::where('date', $today)
+        $rombongan1600 = PulangBareng::whereDate('date', $today)
             ->where('jam_pulang', '16:00')
-            ->orderBy('created_at', 'asc')
+            ->oldest()
             ->get();
 
-        $rombongan1730 = PulangBareng::where('date', $today)
+        $rombongan1730 = PulangBareng::whereDate('date', $today)
             ->where('jam_pulang', '17:30')
-            ->orderBy('created_at', 'asc')
+            ->oldest()
             ->get();
 
-        $userEntry = Auth::check()
-            ? PulangBareng::where('date', $today)->where('user_id', Auth::id())->first()
-            : null;
+        $comments = PulangComment::whereDate('date', $today)
+            ->latest()
+            ->get();
 
-        $comments = PulangComment::orderBy('created_at', 'desc')->take(20)->get();
-
-        return view('pulang.index', compact(
-            'today',
-            'rombongan1600',
-            'rombongan1730',
-            'userEntry',
-            'comments'
-        ));
+        return view('pulang.index', compact('rombongan1600', 'rombongan1730', 'comments'));
     }
 
     public function join(Request $request): RedirectResponse
@@ -46,17 +38,18 @@ class PulangBarengController extends Controller
         $validated = $request->validate([
             'student_name' => ['required', 'string', 'max:100'],
             'jam_pulang' => ['required', 'in:16:00,17:30'],
-            'titik_kumpul' => ['required', 'string', 'max:100'],
-            'tujuan' => ['required', 'string', 'max:100'],
+            'titik_kumpul' => ['required', 'string', 'max:150'],
+            'tujuan' => ['required', 'string', 'max:150'],
         ]);
 
-        $today = Carbon::today()->format('Y-m-d');
-        $userId = Auth::id();
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
 
-        // If user logged in, check if already joined today and update
-        if ($userId) {
+        if (Auth::check()) {
             PulangBareng::updateOrCreate(
-                ['user_id' => $userId, 'date' => $today],
+                [
+                    'user_id' => Auth::id(),
+                    'date' => $today,
+                ],
                 [
                     'student_name' => $validated['student_name'],
                     'jam_pulang' => $validated['jam_pulang'],
@@ -75,42 +68,37 @@ class PulangBarengController extends Controller
             ]);
         }
 
-        return redirect()->route('pulang.index')
-            ->with('success', "Berhasil bergabung di rombongan Pulang {$validated['jam_pulang']} WIB!");
+        return redirect()->route('pulang.index')->with('success', 'Berhasil terdaftar di rombongan pulang!');
     }
 
     public function cancel(int $id): RedirectResponse
     {
-        $entry = PulangBareng::findOrFail($id);
+        $pulangBareng = PulangBareng::findOrFail($id);
 
-        // Allow deletion if user owns entry or is admin
-        if (! Auth::check() || Auth::user()->isAdmin() || $entry->user_id === Auth::id()) {
-            $entry->delete();
-
-            return redirect()->route('pulang.index')
-                ->with('success', 'Keikutsertaan rombongan berhasil dibatalkan.');
+        if (! Auth::check() || (! Auth::user()->isAdmin() && $pulangBareng->user_id !== Auth::id())) {
+            abort(403);
         }
 
-        return redirect()->route('pulang.index')
-            ->with('error', 'Anda tidak memiliki hak untuk membatalkan rombongan siswa lain.');
+        $pulangBareng->delete();
+
+        return redirect()->route('pulang.index')->with('success', 'Keikutsertaan rombongan dibatalkan.');
     }
 
     public function storeComment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'author_name' => ['required', 'string', 'max:100'],
-            'traffic_status' => ['required', 'string', 'in:Lancar,Padat,Macet,One Way'],
+            'traffic_status' => ['required', 'string', 'max:50'],
             'comment' => ['required', 'string', 'max:500'],
         ]);
 
         PulangComment::create([
             'author_name' => $validated['author_name'],
             'traffic_status' => $validated['traffic_status'],
-            'date' => Carbon::today()->format('Y-m-d'),
+            'date' => Carbon::now('Asia/Jakarta')->toDateString(),
             'comment' => $validated['comment'],
         ]);
 
-        return redirect()->route('pulang.index')
-            ->with('success', 'Informasi lalu lintas & angkot berhasil dikirim ke papan diskusi.');
+        return redirect()->route('pulang.index')->with('success', 'Laporan lalu lintas dikirim!');
     }
 }

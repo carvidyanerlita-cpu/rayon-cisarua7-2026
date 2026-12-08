@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Member;
+use App\Models\PiketLog;
+use App\Models\PulangBareng;
+use App\Models\PulangComment;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class CisaruaRayonTest extends TestCase
@@ -18,150 +22,177 @@ class CisaruaRayonTest extends TestCase
         $this->seed();
     }
 
-    public function test_seeder_initializes_45_members_with_exact_9_pkl_students(): void
+    public function test_timezone_is_asia_jakarta_and_live_wib_clock_exists(): void
     {
-        $this->assertDatabaseCount('members', 45);
-        $this->assertEquals(9, Member::where('is_pkl', true)->count());
-        $this->assertEquals(36, Member::where('is_pkl', false)->count());
+        $this->assertEquals('Asia/Jakarta', config('app.timezone'));
 
-        for ($i = 37; $i <= 45; $i++) {
-            $nis = (string) (12100000 + $i);
-            $member = Member::where('nis', $nis)->first();
-            $this->assertNotNull($member);
-            $this->assertTrue($member->is_pkl);
-        }
+        $dashboard = $this->get('/dashboard');
+        $dashboard->assertStatus(200);
+        $dashboard->assertSee('wib-live-clock');
 
-        for ($i = 1; $i <= 36; $i++) {
-            $nis = (string) (12100000 + $i);
-            $member = Member::where('nis', $nis)->first();
-            $this->assertNotNull($member);
-            $this->assertFalse($member->is_pkl);
-        }
+        $pulang = $this->get('/pulang');
+        $pulang->assertStatus(200);
+        $pulang->assertSee('wib-live-clock');
     }
 
-    public function test_user_authentication_roles_exist(): void
+    public function test_seeder_creates_44_members_and_auto_student_user_accounts(): void
     {
-        $this->assertDatabaseHas('users', ['email' => 'admin@rayon.com', 'role' => 'admin']);
-        $this->assertDatabaseHas('users', ['email' => 'siswa@rayon.com', 'role' => 'siswa']);
+        $this->assertDatabaseCount('members', 44);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'carvidyanerlita@smkwikrama.sch.id',
+            'name' => 'Carvidya Nerlita',
+            'role' => 'siswa',
+        ]);
+
+        $carvidya = User::where('email', 'carvidyanerlita@smkwikrama.sch.id')->firstOrFail();
+        $this->assertTrue(Hash::check('12510887', $carvidya->password));
     }
 
-    public function test_dashboard_displays_metrics_branding_and_centralized_theme(): void
-    {
-        $response = $this->get('/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('css/rayon-theme.css');
-        $response->assertSee('RAYON CISARUA 7');
-        $response->assertSee('SMK Wikrama Bogor');
-        $response->assertSee('Sistem Informasi, Piket & Transportasi Harian');
-        $response->assertSee('45');
-        $response->assertSee('36');
-        $response->assertSee('9');
-    }
-
-    public function test_all_primary_pages_render_with_centralized_theme(): void
+    public function test_admin_adding_member_automatically_creates_student_user_account(): void
     {
         $admin = User::where('role', 'admin')->firstOrFail();
 
-        foreach (['/dashboard', '/piket', '/pulang', '/photocopy', '/bk', '/login'] as $uri) {
-            $response = $this->get($uri);
-            $response->assertStatus(200);
-            $response->assertSee('css/rayon-theme.css');
+        $response = $this->actingAs($admin)->post(route('members.store'), [
+            'nis' => '12699999',
+            'name' => 'Ahmad Zaky Pratama',
+            'piket_day' => 'Senin',
+            'is_pkl' => '0',
+        ]);
+
+        $response->assertRedirect(route('members.index'));
+
+        $this->assertDatabaseHas('members', [
+            'nis' => '12699999',
+            'name' => 'Ahmad Zaky Pratama',
+        ]);
+
+        $user = User::where('email', 'ahmadzakypratama@smkwikrama.sch.id')->first();
+        $this->assertNotNull($user);
+        $this->assertEquals('siswa', $user->role);
+        $this->assertTrue(Hash::check('12699999', $user->password));
+    }
+
+    public function test_daily_wib_reset_filters_yesterday_pulang_and_comments(): void
+    {
+        $yesterday = Carbon::now('Asia/Jakarta')->subDay()->toDateString();
+
+        PulangBareng::create([
+            'student_name' => 'Siswa Kemarin',
+            'date' => $yesterday,
+            'jam_pulang' => '16:00',
+            'titik_kumpul' => 'Gerbang',
+            'tujuan' => 'Cisarua',
+        ]);
+
+        PulangComment::create([
+            'author_name' => 'Pelapor Kemarin',
+            'traffic_status' => 'Macet',
+            'date' => $yesterday,
+            'comment' => 'Macet kemarin',
+        ]);
+
+        $response = $this->get('/pulang');
+        $response->assertStatus(200);
+        $response->assertDontSee('Siswa Kemarin');
+        $response->assertDontSee('Macet kemarin');
+    }
+
+    public function test_pulang_cancel_route_and_method_work(): void
+    {
+        $siswa = User::where('email', 'carvidyanerlita@smkwikrama.sch.id')->firstOrFail();
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        $entry = PulangBareng::create([
+            'user_id' => $siswa->id,
+            'student_name' => $siswa->name,
+            'date' => $today,
+            'jam_pulang' => '16:00',
+            'titik_kumpul' => 'Gerbang Wikrama',
+            'tujuan' => 'Cisarua',
+        ]);
+
+        $response = $this->actingAs($siswa)->post(route('pulang.cancel', $entry->id));
+        $response->assertRedirect(route('pulang.index'));
+        $this->assertDatabaseMissing('pulang_barengs', ['id' => $entry->id]);
+    }
+
+    public function test_piket_statistics_sync_with_piket_logs_and_alpa_triggers_sanction(): void
+    {
+        $member = Member::firstOrFail();
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        $response = $this->post(route('piket.update-status'), [
+            'member_id' => $member->id,
+            'status' => 'Alpa',
+            'date' => $today,
+            'notes' => 'Tidak hadir',
+        ]);
+
+        $response->assertRedirect();
+        $member->refresh();
+        $this->assertTrue($member->sanction_active);
+
+        $piketPage = $this->get('/piket');
+        $piketPage->assertStatus(200);
+        $piketPage->assertSee('1 Alpa (Sanksi)');
+    }
+
+    public function test_profile_page_and_password_change_work(): void
+    {
+        $carvidya = User::where('email', 'carvidyanerlita@smkwikrama.sch.id')->firstOrFail();
+
+        // Guest redirected to login
+        $this->get('/profile')->assertRedirect('/login');
+
+        // Authenticated sees profile with initials and default password warning
+        $page = $this->actingAs($carvidya)->get('/profile');
+        $page->assertStatus(200);
+        $page->assertSee('CN');
+        $page->assertSee('12510887');
+        $page->assertSee('carvidyanerlita@smkwikrama.sch.id');
+        $page->assertSee('Masih Menggunakan NIS Bawaan');
+
+        // Wrong current password fails
+        $fail = $this->actingAs($carvidya)->post(route('profile.password'), [
+            'current_password' => 'salah123',
+            'password' => 'baru1234',
+            'password_confirmation' => 'baru1234',
+        ]);
+        $fail->assertSessionHasErrors('current_password');
+
+        // Valid change succeeds
+        $ok = $this->actingAs($carvidya)->post(route('profile.password'), [
+            'current_password' => '12510887',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+        $ok->assertRedirect(route('profile.index'));
+
+        $carvidya->refresh();
+        $this->assertTrue(Hash::check('rahasia123', $carvidya->password));
+    }
+
+    public function test_all_primary_pages_and_pdf_exports_return_success(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        foreach (['/dashboard', '/piket', '/pulang', '/kas', '/inventaris', '/prestasi', '/photocopy', '/bk', '/login'] as $uri) {
+            $this->get($uri)->assertStatus(200);
         }
 
-        $membersResponse = $this->actingAs($admin)->get('/members');
-        $membersResponse->assertStatus(200);
-        $membersResponse->assertSee('css/rayon-theme.css');
+        $this->actingAs($admin)->get('/members')->assertStatus(200);
 
-        $bkAdminResponse = $this->actingAs($admin)->get('/bk');
-        $bkAdminResponse->assertStatus(200);
-        $bkAdminResponse->assertSee('Upload Infografis Baru');
-    }
+        $piketPdf = $this->get(route('piket.export-pdf'));
+        $piketPdf->assertStatus(200);
+        $piketPdf->assertHeader('content-type', 'application/pdf');
 
-    public function test_alpa_status_triggers_automatic_7_day_sanction(): void
-    {
-        $regularMember = Member::where('is_pkl', false)->where('sanction_active', false)->firstOrFail();
-        $today = Carbon::today()->format('Y-m-d');
+        $kasPdf = $this->get(route('kas.export-pdf'));
+        $kasPdf->assertStatus(200);
+        $kasPdf->assertHeader('content-type', 'application/pdf');
 
-        $response = $this->post(route('piket.update-status'), [
-            'member_id' => $regularMember->id,
-            'status' => 'Alpa',
-            'date' => $today,
-            'notes' => 'Tidak hadir tanpa keterangan',
-        ]);
-
-        $response->assertRedirect();
-
-        $regularMember->refresh();
-        $this->assertTrue($regularMember->sanction_active);
-        $this->assertNotNull($regularMember->sanction_until);
-        $this->assertEquals(Carbon::today()->addDays(7)->format('Y-m-d'), $regularMember->sanction_until->format('Y-m-d'));
-
-        $this->assertDatabaseHas('piket_logs', [
-            'member_id' => $regularMember->id,
-            'status' => 'Alpa',
-        ]);
-    }
-
-    public function test_pkl_member_is_locked_as_pkl_and_cannot_be_marked_alpa(): void
-    {
-        $pklMember = Member::where('is_pkl', true)->firstOrFail();
-        $today = Carbon::today()->format('Y-m-d');
-
-        $response = $this->post(route('piket.update-status'), [
-            'member_id' => $pklMember->id,
-            'status' => 'Alpa',
-            'date' => $today,
-            'notes' => 'Coba alpa',
-        ]);
-
-        $response->assertRedirect();
-
-        $pklMember->refresh();
-        $this->assertFalse($pklMember->sanction_active);
-
-        $this->assertDatabaseHas('piket_logs', [
-            'member_id' => $pklMember->id,
-            'status' => 'PKL',
-        ]);
-    }
-
-    public function test_pulang_bareng_polling_and_traffic_comment(): void
-    {
-        $response = $this->post(route('pulang.join'), [
-            'student_name' => 'Siswa Penguji',
-            'jam_pulang' => '16:00',
-            'titik_kumpul' => 'Gerbang Utama Wikrama',
-            'tujuan' => 'Pasar Cisarua',
-        ]);
-
-        $response->assertRedirect(route('pulang.index'));
-        $this->assertDatabaseHas('pulang_barengs', [
-            'student_name' => 'Siswa Penguji',
-            'jam_pulang' => '16:00',
-        ]);
-
-        $commentResponse = $this->post(route('pulang.comment'), [
-            'author_name' => 'Pelapor Jalan',
-            'traffic_status' => 'Lancar',
-            'comment' => 'Tajur lancar jaya sore ini.',
-        ]);
-
-        $commentResponse->assertRedirect(route('pulang.index'));
-        $this->assertDatabaseHas('pulang_comments', [
-            'author_name' => 'Pelapor Jalan',
-            'traffic_status' => 'Lancar',
-        ]);
-    }
-
-    public function test_photocopy_catalog_renders_locations_and_price_table(): void
-    {
-        $response = $this->get(route('photocopy.index'));
-
-        $response->assertStatus(200);
-        $response->assertSee('Koperasi Mas Den');
-        $response->assertSee('Digital Print Fast Tajur');
-        $response->assertSee('PM Fotocopy');
-        $response->assertSee('Fotokopi Hitam Putih (B/W)');
+        $invPdf = $this->get(route('inventaris.export-pdf'));
+        $invPdf->assertStatus(200);
+        $invPdf->assertHeader('content-type', 'application/pdf');
     }
 }

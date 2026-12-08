@@ -20,7 +20,7 @@
         <div class="rayon-card rayon-card-interactive p-4 space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Total Anggota</span>
             <div class="text-2xl font-black rayon-text-main">{{ $totalMembers }}</div>
-            <p class="text-[10px] rayon-text-muted">NIS 12100001 - 12100045</p>
+            <p class="text-[10px] rayon-text-muted">Anggota Terdaftar Rayon</p>
         </div>
 
         <div class="rayon-card rayon-card-interactive p-4 space-y-1">
@@ -38,7 +38,7 @@
         <div class="rayon-card rayon-card-interactive p-4 space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider rayon-text-accent">Tingkat Hadir</span>
             <div class="text-2xl font-black rayon-text-main">{{ $attendanceRate }}%</div>
-            <p class="text-[10px] rayon-text-muted">Kehadiran Anggota Aktif</p>
+            <p class="text-[10px] rayon-text-muted">Kehadiran Hari Ini</p>
         </div>
 
         <div class="rayon-card rayon-card-interactive p-4 space-y-1 col-span-2 md:col-span-1">
@@ -95,18 +95,18 @@
                         </td>
                         <td class="text-right">
                             @auth
-                            @if(Auth::user()->isAdmin())
-                            <form action="{{ route('piket.resolve-sanction', $sMember->id) }}" method="POST" class="inline" onsubmit="return confirm('Selesaikan sanksi untuk {{ $sMember->name }}?');">
-                                @csrf
-                                <button type="submit" class="rayon-btn-yellow px-3 py-1 text-xs">
-                                    Selesaikan
-                                </button>
-                            </form>
+                                @if(Auth::user()->isAdmin())
+                                    <form action="{{ route('piket.resolve-sanction', $sMember->id) }}" method="POST" class="inline" onsubmit="return confirm('Selesaikan sanksi untuk {{ $sMember->name }}?');">
+                                        @csrf
+                                        <button type="submit" class="rayon-btn-yellow px-3 py-1 text-xs">
+                                            Selesaikan
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
+                                @endif
                             @else
-                            <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
-                            @endif
-                            @else
-                            <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
+                                <span class="rayon-text-muted text-[11px]">Wajib Piket Tiap Hari</span>
                             @endauth
                         </td>
                     </tr>
@@ -139,7 +139,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 @foreach($todayPiketMembers as $pMember)
                 @php
-                $latestStatus = $pMember->latestPiketLog?->status ?? ($pMember->is_pkl ? 'PKL' : null);
+                    $todayLog = $pMember->piketLogs->first();
+                    $latestStatus = $todayLog?->status ?? ($pMember->is_pkl ? 'PKL' : null);
                 @endphp
                 <div class="rayon-card-inner p-3 flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -148,17 +149,17 @@
                     </div>
 
                     @if($latestStatus === 'Hadir')
-                    <span class="rayon-badge rayon-badge-success">Hadir</span>
+                        <span class="rayon-badge rayon-badge-success">Hadir</span>
                     @elseif($latestStatus === 'Izin')
-                    <span class="rayon-badge rayon-badge-warning">Izin</span>
+                        <span class="rayon-badge rayon-badge-warning">Izin</span>
                     @elseif($latestStatus === 'Sakit')
-                    <span class="rayon-badge rayon-badge-primary">Sakit</span>
+                        <span class="rayon-badge rayon-badge-primary">Sakit</span>
                     @elseif($latestStatus === 'Alpa')
-                    <span class="rayon-badge rayon-badge-danger">Alpa</span>
+                        <span class="rayon-badge rayon-badge-danger">Alpa</span>
                     @elseif($latestStatus === 'PKL')
-                    <span class="rayon-badge rayon-badge-info">PKL</span>
+                        <span class="rayon-badge rayon-badge-info">PKL</span>
                     @else
-                    <span class="rayon-badge rayon-badge-neutral">Belum</span>
+                        <span class="rayon-badge rayon-badge-neutral">Belum</span>
                     @endif
                 </div>
                 @endforeach
@@ -168,9 +169,12 @@
         <!-- Rombongan Pulang Bareng & Lalu Lintas Ringkas -->
         <div class="rayon-card p-5 space-y-4 flex flex-col justify-between">
             <div class="space-y-4">
-                <div class="flex items-center justify-between border-b rayon-divider pb-3">
-                    <h3 class="text-base font-bold rayon-text-main">Rombongan Pulang Bareng</h3>
-                    <span class="text-xs rayon-text-muted">Hari ini</span>
+                <div class="border-b rayon-divider pb-3 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold rayon-text-main">Rombongan Pulang Bareng</h3>
+                        <span class="text-xs rayon-text-muted">Reset 00:00 WIB</span>
+                    </div>
+                    <div class="text-[11px] font-semibold rayon-text-accent wib-live-clock">Memuat waktu WIB...</div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -191,19 +195,19 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold rayon-text-main">Lalu Lintas Terkini</span>
                         @if($latestComment)
-                        <span class="rayon-badge {{ $latestComment->traffic_status === 'Lancar' ? 'rayon-badge-success' : ($latestComment->traffic_status === 'Macet' ? 'rayon-badge-danger' : 'rayon-badge-warning') }}">
-                            {{ $latestComment->traffic_status }}
-                        </span>
+                            <span class="rayon-badge {{ $latestComment->traffic_status === 'Lancar' ? 'rayon-badge-success' : ($latestComment->traffic_status === 'Macet' ? 'rayon-badge-danger' : 'rayon-badge-warning') }}">
+                                {{ $latestComment->traffic_status }}
+                            </span>
                         @endif
                     </div>
                     @if($latestComment)
-                    <p class="text-[11px] rayon-text-muted leading-relaxed">
-                        {{ $latestComment->comment }}
-                    </p>
+                        <p class="text-[11px] rayon-text-muted leading-relaxed">
+                            {{ $latestComment->comment }}
+                        </p>
                     @else
-                    <p class="text-[11px] rayon-text-muted leading-relaxed">
-                        Belum ada laporan kondisi jalan Tajur – Ciawi – Cisarua hari ini.
-                    </p>
+                        <p class="text-[11px] rayon-text-muted leading-relaxed">
+                            Belum ada laporan kondisi jalan Tajur &ndash; Ciawi &ndash; Cisarua hari ini.
+                        </p>
                     @endif
                 </div>
             </div>
@@ -232,17 +236,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 @forelse($recentArticles as $article)
-                <div class="rayon-card-inner p-3.5 space-y-2">
-                    <span class="rayon-badge rayon-badge-yellow-soft">{{ $article->category }}</span>
-                    <h4 class="text-xs font-bold rayon-text-main line-clamp-2">{{ $article->title }}</h4>
-                    @if($article->content)
-                    <p class="text-[11px] rayon-text-muted line-clamp-2">{{ $article->content }}</p>
-                    @endif
-                </div>
+                    <div class="rayon-card-inner p-3.5 space-y-2">
+                        <span class="rayon-badge rayon-badge-yellow-soft">{{ $article->category }}</span>
+                        <h4 class="text-xs font-bold rayon-text-main line-clamp-2">{{ $article->title }}</h4>
+                        @if($article->content)
+                            <p class="text-[11px] rayon-text-muted line-clamp-2">{{ $article->content }}</p>
+                        @endif
+                    </div>
                 @empty
-                <div class="col-span-full py-6 text-center text-xs rayon-text-muted">
-                    Belum ada materi literasi yang dipublikasikan.
-                </div>
+                    <div class="col-span-full py-6 text-center text-xs rayon-text-muted">
+                        Belum ada materi literasi yang dipublikasikan.
+                    </div>
                 @endforelse
             </div>
         </div>
@@ -267,7 +271,7 @@
                     <div class="rayon-card-inner p-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-xs font-bold rayon-text-main truncate">Digital Print Fast Tajur</div>
-                            <div class="text-[10px] rayon-text-muted">Jalan Raya Tajur • 07:00 - 22:00</div>
+                            <div class="text-[10px] rayon-text-muted">Jalan Raya Tajur &bull; 07:00 - 22:00</div>
                         </div>
                         <span class="text-xs font-bold rayon-text-yellow shrink-0">Rp300/lbr</span>
                     </div>

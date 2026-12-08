@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class SanctionEvidence extends Model
 {
+    protected $table = 'sanction_evidences';
+
     protected $guarded = ['id'];
 
     public function member()

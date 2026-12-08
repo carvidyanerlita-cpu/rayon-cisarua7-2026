@@ -11,8 +11,12 @@
 <body class="rayon-body">
 
     <div class="rayon-topbar px-4 py-2 text-xs">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <span class="font-bold">SiCisarua7 | SMK Wikrama Bogor</span>
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold">SiCisarua7 | SMK Wikrama Bogor</span>
+                <span class="hidden sm:inline opacity-60">|</span>
+                <span class="wib-live-clock font-semibold text-[#FFDE42]">Memuat waktu WIB...</span>
+            </div>
             <div class="flex gap-2">
                 <a href="{{ route('quick-login', 'admin') }}" class="underline font-semibold">Admin</a>
                 <span>|</span>
@@ -22,20 +26,23 @@
     </div>
 
     <header class="rayon-header">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                 <img src="{{ asset('images/logo-c7.jpeg') }}" alt="Logo" class="h-10 w-10 rounded-full object-cover border border-slate-300">
                 <div>
                     <h1 class="text-xl font-extrabold">SiCisarua7</h1>
-                    <p class="text-xs text-[#FFDE42] font-semibold">Portal Rayon Cisarua 7</p>
+                    <p class="text-xs text-[#FFDE42] font-semibold">Sistem Informasi Rayon Cisarua 7</p>
                 </div>
             </a>
 
-            <div>
+            <div class="flex items-center gap-2">
                 @auth
+                    <a href="{{ route('profile.index') }}"
+                       class="text-xs font-semibold text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg border border-white/25 transition">
+                        {{ Auth::user()->name }} &bull; Profil Saya
+                    </a>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
-                        <span class="text-xs font-semibold text-white mr-2">{{ Auth::user()->name }}</span>
                         <button type="submit" class="rayon-btn-primary text-xs">Keluar</button>
                     </form>
                 @else
@@ -83,5 +90,31 @@
         SiCisarua7 - SMK Wikrama Bogor
     </footer>
 
+    <script>
+        (function () {
+            const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            function updateWibClock() {
+                const now = new Date();
+                const jakarta = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+                const hari = hariList[jakarta.getDay()];
+                const dd = String(jakarta.getDate()).padStart(2, '0');
+                const bulan = bulanList[jakarta.getMonth()];
+                const yyyy = jakarta.getFullYear();
+                const hh = String(jakarta.getHours()).padStart(2, '0');
+                const mm = String(jakarta.getMinutes()).padStart(2, '0');
+                const ss = String(jakarta.getSeconds()).padStart(2, '0');
+
+                const formatted = hari + ', ' + dd + ' ' + bulan + ' ' + yyyy + ' • ' + hh + ':' + mm + ':' + ss + ' WIB';
+                document.querySelectorAll('.wib-live-clock').forEach(function (el) {
+                    el.textContent = formatted;
+                });
+            }
+
+            updateWibClock();
+            setInterval(updateWibClock, 1000);
+        })();
+    </script>
 </body>
 </html>

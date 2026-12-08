@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\InventoryLoan;
 use App\Models\Member;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class InventoryController extends Controller
 {
@@ -62,5 +65,20 @@ class InventoryController extends Controller
         }
 
         return redirect()->route('inventaris.index')->with('success', 'Barang telah dikembalikan.');
+    }
+
+    public function exportPdf(): Response
+    {
+        $inventories = Inventory::orderBy('name')->get();
+        $loans = InventoryLoan::with(['inventory', 'member'])->latest()->get();
+        $printedAt = Carbon::now('Asia/Jakarta')->translatedFormat('d F Y H:i') . ' WIB';
+
+        $pdf = Pdf::loadView('pdf.inventaris', compact(
+            'inventories',
+            'loans',
+            'printedAt'
+        ))->setPaper('a4', 'portrait');
+
+        return $pdf->download('laporan-inventaris-rayon-cisarua7.pdf');
     }
 }

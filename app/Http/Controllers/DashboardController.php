@@ -15,6 +15,9 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $today = $nowWib->toDateString();
+
         $totalMembers = Member::count();
         $pklMembersCount = Member::where('is_pkl', true)->count();
         $activeMembersCount = Member::where('is_pkl', false)->count();
@@ -25,16 +28,18 @@ class DashboardController extends Controller
             ->get();
         $sanctionedCount = $sanctionedMembers->count();
 
-        // Calculate attendance rate (from non-PKL piket logs)
-        $today = Carbon::today()->format('Y-m-d');
-        $totalLogs = PiketLog::whereHas('member', fn ($q) => $q->where('is_pkl', false))->count();
-        $hadirLogs = PiketLog::whereHas('member', fn ($q) => $q->where('is_pkl', false))
+        // Calculate attendance rate for today (from non-PKL piket logs)
+        $totalLogs = PiketLog::whereDate('date', $today)
+            ->whereHas('member', fn ($q) => $q->where('is_pkl', false))
+            ->count();
+        $hadirLogs = PiketLog::whereDate('date', $today)
+            ->whereHas('member', fn ($q) => $q->where('is_pkl', false))
             ->where('status', 'Hadir')
             ->count();
 
         $attendanceRate = $totalLogs > 0 ? round(($hadirLogs / $totalLogs) * 100, 1) : 100.0;
 
-        // Current Day Name in Indonesian
+        // Current Day Name in Indonesian (WIB)
         $daysMap = [
             1 => 'Senin',
             2 => 'Selasa',
@@ -44,26 +49,28 @@ class DashboardController extends Controller
             6 => 'Sabtu',
             0 => 'Minggu',
         ];
-        $currentDayIndo = $daysMap[Carbon::now()->dayOfWeek] ?? 'Senin';
+        $currentDayIndo = $daysMap[$nowWib->dayOfWeek] ?? 'Senin';
         $todayPiketDay = in_array($currentDayIndo, ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'], true)
             ? $currentDayIndo
             : 'Senin';
 
-        // Members scheduled for piket today
+        // Members scheduled for piket today with today's log
         $todayPiketMembers = Member::where('piket_day', $todayPiketDay)
-            ->with(['latestPiketLog'])
+            ->with(['piketLogs' => fn ($q) => $q->whereDate('date', $today)])
+            ->orderBy('nis', 'asc')
             ->get();
 
-        // Pulang Bareng overview for today
-        $pulangCepatCount = PulangBareng::where('date', $today)
+        // Pulang Bareng overview for today (reset 00:00 WIB)
+        $pulangCepatCount = PulangBareng::whereDate('date', $today)
             ->where('jam_pulang', '16:00')
             ->count();
-        $pulangRegulerCount = PulangBareng::where('date', $today)
+
+        $pulangRegulerCount = PulangBareng::whereDate('date', $today)
             ->where('jam_pulang', '17:30')
             ->count();
 
-        // Latest traffic updates & BK articles
-        $latestComment = PulangComment::latest()->first();
+        // Latest traffic update today (reset 00:00 WIB) & BK articles
+        $latestComment = PulangComment::whereDate('date', $today)->latest()->first();
         $recentArticles = BkPost::articles()->latest()->take(3)->get();
         $photocopiesCount = Photocopy::count();
 

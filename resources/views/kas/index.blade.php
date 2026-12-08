@@ -24,6 +24,7 @@
             <span class="rayon-stat-pill hadir">Masuk: Rp {{ number_format($totalPemasukan, 0, ',', '.') }}</span>
             <span class="rayon-stat-pill alpa">Keluar: Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</span>
             <span class="rayon-stat-pill pkl">Saldo: Rp {{ number_format($saldoKas, 0, ',', '.') }}</span>
+            <a href="{{ route('kas.export-pdf') }}" class="rayon-btn-secondary px-3 py-1.5 text-xs">Export PDF</a>
         </div>
     </div>
 

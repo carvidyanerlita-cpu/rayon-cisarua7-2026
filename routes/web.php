@@ -1,15 +1,16 @@
 <?php
 
+use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\KasController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\PhotocopyController;
 use App\Http\Controllers\PiketController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PulangBarengController;
-use App\Http\Controllers\KasController;
-use App\Http\Controllers\InventoryController;
-use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\SanctionEvidenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,9 +27,16 @@ Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('
 // Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+// Profil Saya & Ganti Password
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+});
+
 // Absensi Piket
 Route::prefix('piket')->name('piket.')->group(function () {
     Route::get('/', [PiketController::class, 'index'])->name('index');
+    Route::get('/export-pdf', [PiketController::class, 'exportPdf'])->name('export-pdf');
     Route::post('/status', [PiketController::class, 'updateStatus'])->name('update-status');
     Route::post('/resolve-sanction/{member}', [PiketController::class, 'resolveSanction'])->name('resolve-sanction');
 });
@@ -37,7 +45,7 @@ Route::prefix('piket')->name('piket.')->group(function () {
 Route::prefix('pulang')->name('pulang.')->group(function () {
     Route::get('/', [PulangBarengController::class, 'index'])->name('index');
     Route::post('/join', [PulangBarengController::class, 'join'])->name('join');
-    Route::post('/cancel/{id}', [PulangBarengController::class, 'cancel'])->name('cancel');
+    Route::post('/{id}/cancel', [PulangBarengController::class, 'cancel'])->name('cancel');
     Route::post('/comment', [PulangBarengController::class, 'storeComment'])->name('comment');
 });
 
@@ -70,6 +78,7 @@ Route::prefix('photocopy')->name('photocopy.')->group(function () {
 // Kas Rayon 
 Route::prefix('kas')->name('kas.')->group(function () {
     Route::get('/', [KasController::class, 'index'])->name('index');
+    Route::get('/export-pdf', [KasController::class, 'exportPdf'])->name('export-pdf');
 
     Route::middleware('auth')->group(function () {
         Route::post('/period', [KasController::class, 'storePeriod'])->name('period.store');
@@ -92,6 +101,7 @@ Route::prefix('prestasi')->name('prestasi.')->group(function () {
 // Inventaris
 Route::prefix('inventaris')->name('inventaris.')->group(function () {
     Route::get('/', [InventoryController::class, 'index'])->name('index');
+    Route::get('/export-pdf', [InventoryController::class, 'exportPdf'])->name('export-pdf');
     Route::post('/', [InventoryController::class, 'store'])->name('store');
     Route::post('/loan', [InventoryController::class, 'storeLoan'])->name('loan.store');
     Route::post('/return/{loan}', [InventoryController::class, 'returnLoan'])->name('loan.return');

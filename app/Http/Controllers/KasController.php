@@ -7,7 +7,10 @@ use App\Models\KasPayment;
 use App\Models\KasPeriod;
 use App\Models\Member;
 use App\Models\Photocopy;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class KasController extends Controller
@@ -104,5 +107,27 @@ class KasController extends Controller
         $expense->delete();
 
         return redirect()->route('kas.index')->with('success', 'Catatan pengeluaran berhasil dihapus.');
+    }
+
+    public function exportPdf(): Response
+    {
+        $payments = KasPayment::with(['member', 'period'])->latest()->get();
+        $expenses = KasExpense::with(['user', 'photocopy'])->latest()->get();
+
+        $totalPemasukan = KasPayment::where('status', 'lunas')->sum('amount_paid');
+        $totalPengeluaran = KasExpense::sum('amount');
+        $saldoKas = $totalPemasukan - $totalPengeluaran;
+        $printedAt = Carbon::now('Asia/Jakarta')->translatedFormat('d F Y H:i') . ' WIB';
+
+        $pdf = Pdf::loadView('pdf.kas', compact(
+            'payments',
+            'expenses',
+            'totalPemasukan',
+            'totalPengeluaran',
+            'saldoKas',
+            'printedAt'
+        ))->setPaper('a4', 'portrait');
+
+        return $pdf->download('laporan-kas-rayon-cisarua7.pdf');
     }
 }

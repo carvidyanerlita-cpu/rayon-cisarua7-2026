@@ -8,19 +8,18 @@ use App\Models\Photocopy;
 use App\Models\PiketLog;
 use App\Models\PulangBareng;
 use App\Models\PulangComment;
+use App\Models\SanctionTask;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // 1. Users Initialization
+        // 1. Admin & Contoh Siswa
         User::updateOrCreate(
             ['email' => 'admin@rayon.com'],
             [
@@ -33,71 +32,113 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'siswa@rayon.com'],
             [
-                'name' => 'Siswa Cisarua 7 #1',
+                'name' => 'Adinda Firly Septyani',
                 'password' => Hash::make('password123'),
                 'role' => 'siswa',
             ]
         );
 
-        // 2. Members Initialization (45 Anggota)
-        $days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
-        $today = Carbon::today()->format('Y-m-d');
+        // 2. Data Asli 44 Anggota Rayon Cisarua 7 (Sesuai Jadwal Spreadsheet)
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
 
-        for ($i = 1; $i <= 45; $i++) {
-            $nis = (string) (12100000 + $i);
-            $dayIndex = (int) floor(($i - 1) / 9);
-            $piketDay = $days[$dayIndex] ?? 'Jumat';
-            $isPkl = ($i >= 37 && $i <= 45);
+        $students = [
+            // --- 36 Siswa Kelas X & XI (Jadwal Piket Asli) ---
+            ['nis' => '12611600', 'name' => 'Fathimah Asyi', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611491', 'name' => 'Anifa Azka Azkiani', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12510887', 'name' => 'Carvidya Nerlita', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12611645', 'name' => 'Indriyani Rahmana Putri', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611672', 'name' => 'Khadavi Jamaludin Tsaqib', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12611437', 'name' => 'Adinda Firly Septyani', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12611520', 'name' => 'Azkayra Nadia Mulya', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12611532', 'name' => 'Bustan Ibadir Rahman', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12510888', 'name' => 'Catur Khaila Fahira', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12611545', 'name' => 'Daffa Oktaviansyah Pramudya', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611590', 'name' => 'Faizha Adhyla Al Husna', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12611641', 'name' => 'Ihsanudin Al Zikri', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611667', 'name' => 'Keiyla Anandia Putri', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611799', 'name' => 'Muhammad Dido Pratama', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12511169', 'name' => 'Muhammad Faisal Firmansyah', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12611750', 'name' => 'Muhamad Fathir Al Fahrezy', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611690', 'name' => 'M Nabani Almatiinu Bastian', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12611833', 'name' => 'Muhammad Nursandy', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12611834', 'name' => 'Muhammad Panji Airlangga', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611763', 'name' => 'Muhamad Ramadylan Pratama Noor', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12511131', 'name' => 'Muhamad Rizki Akbar', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611851', 'name' => 'Muhammad Salman Adri Alfarizi', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611774', 'name' => 'Muhamad Sukma Dirja Wijaya', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12511137', 'name' => 'Muhamad Zahran Habibi', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12511061', 'name' => 'Marisa Nalinski', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12611716', 'name' => 'Meisya Andara Putri', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611728', 'name' => 'Mohamad Syahbani Ghifari', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12511276', 'name' => 'Pandu Satria Permana', 'piket_day' => 'Selasa', 'is_pkl' => false],
+            ['nis' => '12511283', 'name' => 'Puti Fazrin Rahmatyani', 'piket_day' => 'Kamis', 'is_pkl' => false],
+            ['nis' => '12611971', 'name' => 'Salsabila Asifa', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12611974', 'name' => 'Satria Anargya Putra', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12612006', 'name' => 'Siti Nur Atriayati', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12612011', 'name' => 'Siti Quin Syachanum Irawan', 'piket_day' => 'Jumat', 'is_pkl' => false],
+            ['nis' => '12511399', 'name' => 'Vandjalu Gani Albar', 'piket_day' => 'Rabu', 'is_pkl' => false],
+            ['nis' => '12612050', 'name' => 'Wildan', 'piket_day' => 'Senin', 'is_pkl' => false],
+            ['nis' => '12612062', 'name' => 'Zaidan Alfath Kautsar', 'piket_day' => 'Jumat', 'is_pkl' => false],
 
-            // Give sample active sanctions to Siswa #4 and Siswa #12
-            $sanctionActive = ($i === 4 || $i === 12);
-            $sanctionUntil = $sanctionActive ? Carbon::today()->addDays(5)->format('Y-m-d') : null;
+            // --- 8 Siswa Kelas XII (Sudah Kembali Sekolah Normal / Pasca-PKL) ---
+            ['nis' => '12410299', 'name' => 'Gamma Alfatah', 'piket_day' => 'Senin', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410471', 'name' => 'Muhamad Salman Al-Farizi', 'piket_day' => 'Selasa', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410494', 'name' => 'Muhammad Alfan Agfa Rizky', 'piket_day' => 'Rabu', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410515', 'name' => 'Muhammad Faiz Afriza Kurniansyah', 'piket_day' => 'Kamis', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410521', 'name' => 'Muhammad Fathar Al Arsy', 'piket_day' => 'Jumat', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410525', 'name' => 'Muhammad Fedi Jaelani', 'piket_day' => 'Senin', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410578', 'name' => "Nadia Muholahtul Baedo'A", 'piket_day' => 'Selasa', 'is_pkl' => false, 'is_xii' => true],
+            ['nis' => '12410704', 'name' => 'Shesa Davina Putri', 'piket_day' => 'Rabu', 'is_pkl' => false, 'is_xii' => true],
+        ];
 
+        foreach ($students as $student) {
             $member = Member::updateOrCreate(
-                ['nis' => $nis],
+                ['nis' => $student['nis']],
                 [
-                    'name' => "Siswa Cisarua 7 #{$i}",
-                    'piket_day' => $piketDay,
-                    'is_pkl' => $isPkl,
-                    'sanction_active' => $sanctionActive,
-                    'sanction_until' => $sanctionUntil,
+                    'name' => $student['name'],
+                    'piket_day' => $student['piket_day'],
+                    'is_pkl' => $student['is_pkl'],
+                    'sanction_active' => false,
+                    'sanction_until' => null,
                 ]
             );
 
-            // Sample Piket Logs for today
-            if ($isPkl) {
-                PiketLog::updateOrCreate(
-                    ['member_id' => $member->id, 'date' => $today],
-                    ['status' => 'PKL', 'notes' => 'Sedang melaksanakan Praktek Kerja Lapangan di Industri mitra']
-                );
-            } elseif ($i === 4 || $i === 12) {
-                PiketLog::updateOrCreate(
-                    ['member_id' => $member->id, 'date' => $today],
-                    ['status' => 'Alpa', 'notes' => 'Tidak hadir tanpa keterangan. Dikenai sanksi piket 7 hari berturut-turut.']
-                );
-            } elseif ($i % 7 === 0) {
-                PiketLog::updateOrCreate(
-                    ['member_id' => $member->id, 'date' => $today],
-                    ['status' => 'Izin', 'notes' => 'Dispensasi perwakilan lomba kompetensi siswa']
-                );
-            } elseif ($i % 11 === 0) {
-                PiketLog::updateOrCreate(
-                    ['member_id' => $member->id, 'date' => $today],
-                    ['status' => 'Sakit', 'notes' => 'Surat dokter terlampir di ruang rayon']
-                );
-            } else {
-                PiketLog::updateOrCreate(
-                    ['member_id' => $member->id, 'date' => $today],
-                    ['status' => 'Hadir', 'notes' => 'Hadir tepat waktu dan menyelesaikan piket area rayon']
-                );
-            }
+            $note = isset($student['is_xii'])
+                ? 'Aktif Sekolah / KBM Normal (Pasca-PKL - jadwal piket menyusul)'
+                : 'Hadir tepat waktu dan menyelesaikan piket area rayon';
+
+            PiketLog::updateOrCreate(
+                ['member_id' => $member->id, 'date' => $today],
+                ['status' => 'Hadir', 'notes' => $note]
+            );
+
+            // Buat akun login otomatis untuk setiap siswa (email sekolah & password awal = NIS)
+            $studentEmail = Str::slug($member->name, '') . '@smkwikrama.sch.id';
+            User::updateOrCreate(
+                ['email' => $studentEmail],
+                [
+                    'name' => $member->name,
+                    'password' => Hash::make($member->nis),
+                    'role' => 'siswa',
+                ]
+            );
+        }
+
+        // 2b. Daftar Tugas Sanksi Default
+        $defaultTasks = [
+            ['name' => 'Menyapu Koridor & Buang Sampah Rayon', 'duration_days' => 7],
+            ['name' => 'Membersihkan Ruang Rayon & Rak Sepatu', 'duration_days' => 7],
+            ['name' => 'Merapikan Meja, Kursi & Jendela Rayon', 'duration_days' => 7],
+        ];
+        foreach ($defaultTasks as $task) {
+            SanctionTask::firstOrCreate(['name' => $task['name']], $task);
         }
 
         // 3. Ruang Pulang Bareng
         $siswaUser = User::where('email', 'siswa@rayon.com')->first();
         PulangBareng::create([
-            'user_id' => $siswaUser?->id,
-            'student_name' => 'Siswa Cisarua 7 #1',
+            'user_id' => $siswaUser ? $siswaUser->id : null,
+            'student_name' => 'Adinda Firly Septyani',
             'date' => $today,
             'jam_pulang' => '16:00',
             'titik_kumpul' => 'Gerbang Utama Wikrama',
@@ -106,7 +147,7 @@ class DatabaseSeeder extends Seeder
 
         PulangBareng::create([
             'user_id' => null,
-            'student_name' => 'Siswa Cisarua 7 #10',
+            'student_name' => 'Muhammad Faisal Firmansyah',
             'date' => $today,
             'jam_pulang' => '16:00',
             'titik_kumpul' => 'Halte Bus Kuntum',
@@ -115,34 +156,7 @@ class DatabaseSeeder extends Seeder
 
         PulangBareng::create([
             'user_id' => null,
-            'student_name' => 'Siswa Cisarua 7 #22',
-            'date' => $today,
-            'jam_pulang' => '16:00',
-            'titik_kumpul' => 'Gerbang Utama Wikrama',
-            'tujuan' => 'Cisarua (Tugu Selatan)',
-        ]);
-
-        PulangBareng::create([
-            'user_id' => null,
-            'student_name' => 'Siswa Cisarua 7 #2',
-            'date' => $today,
-            'jam_pulang' => '17:30',
-            'titik_kumpul' => 'Simpang Lampu Merah Tajur',
-            'tujuan' => 'Ciawi - Gadog',
-        ]);
-
-        PulangBareng::create([
-            'user_id' => null,
-            'student_name' => 'Siswa Cisarua 7 #15',
-            'date' => $today,
-            'jam_pulang' => '17:30',
-            'titik_kumpul' => 'Gerbang Wikrama',
-            'tujuan' => 'Megamendung (Gadog)',
-        ]);
-
-        PulangBareng::create([
-            'user_id' => null,
-            'student_name' => 'Siswa Cisarua 7 #30',
+            'student_name' => 'Muhammad Panji Airlangga',
             'date' => $today,
             'jam_pulang' => '17:30',
             'titik_kumpul' => 'Gerbang Wikrama',

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Login Portal Akses')
+@section('title', 'Login Akses')
 
 @section('content')
 <div class="flex items-center justify-center min-h-[70vh] py-4">
@@ -15,7 +15,7 @@
             </div>
             <div>
                 <h2 class="text-lg sm:text-xl font-black rayon-text-main tracking-tight">
-                    Portal SiCisarua7
+                    SiCisarua7
                 </h2>
                 <p class="text-xs rayon-text-muted mt-0.5">
                     SMK Wikrama Bogor &bull; Silakan masuk ke akun Anda
